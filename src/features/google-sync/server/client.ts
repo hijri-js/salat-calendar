@@ -5,6 +5,9 @@
  */
 import { BATCH_ENDPOINT, boundaryOf, encodeBatch, parseBatch, splitBatches, type BatchOp, type BatchResult } from "./batch";
 
+/** Wait between the batches of one month (spike 3: bursts of writes hit rateLimitExceeded). */
+export const BATCH_PAUSE_MS = 1000;
+
 const API = "https://www.googleapis.com/calendar/v3";
 
 export class GoogleApiError extends Error {
@@ -93,7 +96,11 @@ export function createGoogleClient(token: string, fetchImpl: Fetch = fetch): Goo
 		createCalendar: (body) => request<GoogleCalendarEntry>("POST", `${API}/calendars`, body),
 		async batch(ops) {
 			const results: BatchResult[] = [];
-			for (const group of splitBatches(ops)) {
+			for (const [n, group] of splitBatches(ops).entries()) {
+				// Google rate-limits bursts of writes; a short pause between batches keeps a month under it.
+				if (n > 0) {
+					await new Promise((resolve) => setTimeout(resolve, BATCH_PAUSE_MS));
+				}
 				const boundary = `sc_${crypto.randomUUID()}`;
 				const response = await fetchImpl(BATCH_ENDPOINT, {
 					method: "POST",

@@ -10,6 +10,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { SyncConfig } from "@/lib/prayer-engine/types";
 import { chunkDays, monthChunks, todayIn, yearRange } from "@/lib/sync/chunks";
 
+import { readCalendarId, writeCalendarId } from "./calendarMemory";
 import { AuthError, loadGoogleScript, requestToken, scopesFor, type AuthFailure } from "./googleAuth";
 import {
 	EMPTY_TOTALS,
@@ -131,6 +132,9 @@ export function useYearSync(config: SyncConfig) {
 		current.calendarId = outcome.calendarId;
 		if (outcome.calendarId) {
 			lastCalendar.current = { id: outcome.calendarId, target: current.config.target.kind };
+			if (current.config.target.kind === "dedicated") {
+				writeCalendarId(outcome.calendarId);
+			}
 		}
 		current.usedLocal ||= outcome.usedLocal;
 		if (outcome.status === "aborted") {
@@ -175,7 +179,12 @@ export function useYearSync(config: SyncConfig) {
 						to,
 						index: 0,
 						totals: EMPTY_TOTALS,
-						calendarId: config.target.kind === "dedicated" && lastCalendar.current?.target === "dedicated" ? lastCalendar.current.id : undefined,
+						calendarId:
+							config.target.kind !== "dedicated"
+								? undefined
+								: lastCalendar.current?.target === "dedicated"
+									? lastCalendar.current.id
+									: readCalendarId(),
 						usedLocal: false,
 						totalDays: chunks.reduce((sum, chunk) => sum + chunkDays(chunk), 0),
 					};
