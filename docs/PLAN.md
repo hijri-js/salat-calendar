@@ -608,13 +608,13 @@ salat-calendar/
 │  │  ├─ rules/         StepPrayers, StepTiming, StepCalendar, NumberField, NavButtons, colors.ts
 │  │  ├─ preview/       StepPreview, WeekGrid, MiniPreview, usePreview.ts
 │  │  ├─ ics-export/    ics.ts, icsFile.ts, useIcsDownload.ts, DownloadCard
-│  │  ├─ google-sync/   googleAuth.ts (token popup), useYearSync.ts, SyncCard,
-│  │  │                 server/{client, batch, calendars, ooo, reconcile}.ts
+│  │  ├─ google-sync/   googleAuth.ts (token popup), syncRunner.ts (paced loop), useYearSync.ts, SyncCard,
+│  │  │                 server/{client, batch, calendars, ooo, reconcile, syncMonth}.ts
 │  │  └─ cleanup/       useCleanup.ts, CleanupButton, server/cleanup.ts
 │  ├─ lib/
 │  │  ├─ prayer-engine/ {types, time, scheduler, titles, index}.ts + __tests__/scheduler.test.ts
 │  │  ├─ prayer-data/   {aladhan, localFallback, normalize, cache, preview}.ts
-│  │  └─ sync/          {chunks, schema}.ts
+│  │  └─ sync/          {chunks, schema}.ts   (chunks: window, month pieces, progress; shared by .ics and Google)
 │  └─ i18n/{routing, request}.ts
 ├─ AGENTS.md, CLAUDE.md (imports AGENTS.md), README.md, LICENSE (Apache-2.0)
 ├─ .env.example, .gitignore, wrangler.jsonc, open-next.config.ts

@@ -104,6 +104,9 @@ export async function runYearSync(options: RunOptions): Promise<RunOutcome> {
 			try {
 				response = await options.post(options.chunks[index]!, calendarId);
 			} catch (error) {
+				if (options.signal?.aborted) {
+					return { status: "aborted", totals, calendarId, usedLocal };
+				}
 				lastError = error;
 				const reason = pauseReasonOf(error);
 				// A saved calendar that is gone: forget it, the server makes a new one.

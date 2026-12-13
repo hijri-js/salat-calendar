@@ -11,7 +11,7 @@ export const BATCH_LIMIT = 50;
 export interface BatchOp {
 	/** Unique within one batch; comes back on the matching result. */
 	id: string;
-	method: "POST" | "PUT" | "DELETE";
+	method: "GET" | "POST" | "PUT" | "DELETE";
 	/** Path under the API root, e.g. `/calendar/v3/calendars/primary/events`. */
 	path: string;
 	body?: unknown;

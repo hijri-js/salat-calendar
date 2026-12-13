@@ -8,7 +8,7 @@ import type { DayTimings, SyncConfig } from "@/lib/prayer-engine/types";
 
 import type { BatchOp, BatchResult } from "./batch";
 import { resolveCalendarId } from "./calendars";
-import type { GoogleClient } from "./client";
+import { GoogleApiError, type GoogleClient, type GoogleEvent } from "./client";
 import { oooByDate, oooListParams, toOooEvents } from "./ooo";
 import { APP_TAG, listWindow, reconcile, toGoogleEvent } from "./reconcile";
 
@@ -37,6 +37,16 @@ export interface SyncMonthResult {
 export interface SyncMonthDeps {
 	client: GoogleClient;
 	getTimings: (range: { from: string; to: string }) => Promise<DayTimings[]>;
+}
+
+/** A batch answers 200 even when single calls were rate limited; surface that so the client backs off. */
+function throwIfRateLimited(results: readonly BatchResult[]): void {
+	for (const result of results) {
+		const reason = (result.body as { error?: { errors?: { reason?: string }[] } } | undefined)?.error?.errors?.[0]?.reason ?? "";
+		if (result.status === 429 || (result.status === 403 && /rate/i.test(reason))) {
+			throw new GoogleApiError(429, reason || "rateLimitExceeded");
+		}
+	}
 }
 
 const ok = (result: BatchResult | undefined) => result !== undefined && result.status >= 200 && result.status < 300;
@@ -71,6 +81,8 @@ export async function syncMonth(input: SyncMonthInput, deps: SyncMonthDeps): Pro
 	const existing = await client.listEvents(calendarId, {
 		privateExtendedProperty: `app=${APP_TAG}`,
 		showDeleted: "true",
+		// Compare in the place's wall clock, whatever the calendar's own zone is.
+		timeZone,
 		...listWindow(from, to),
 	});
 	const plan = reconcile({ desired, existing, replace: config.replaceExisting, from, to });
@@ -93,21 +105,23 @@ export async function syncMonth(input: SyncMonthInput, deps: SyncMonthDeps): Pro
 	const updateOps = plan.updates.map((event, n) => updateOp(event, `u${n}`));
 	const deleteOps: BatchOp[] = plan.deletes.map((id, n) => ({ id: `d${n}`, method: "DELETE", path: `${base}/${id}` }));
 	const results = await client.batch([...insertOps, ...updateOps, ...deleteOps]);
+	throwIfRateLimited(results);
 	const resultOf = new Map(results.map((r) => [r.id, r]));
 
 	let created = 0;
 	let updated = 0;
 	let deleted = 0;
 	let failed = 0;
-	// An insert that finds its id taken (a deleted event we could not see in
-	// the list) is retried as an update (plan §4.5, spike 2).
-	const retries: { op: BatchOp; kind: "created" }[] = [];
+	// An insert that finds its id taken: the event may be one we deleted (not
+	// visible in the list), or someone else's. Look at it first; only ours or a
+	// cancelled one is written over (plan §4.12).
+	const taken: { op: BatchOp; event: (typeof desired)[number] }[] = [];
 	insertOps.forEach((op, n) => {
 		const result = resultOf.get(op.id);
 		if (ok(result)) {
 			created += 1;
 		} else if (result?.status === 409) {
-			retries.push({ op: updateOp(plan.inserts[n]!, `r${n}`), kind: "created" });
+			taken.push({ op: { id: `g${n}`, method: "GET", path: `${base}/${plan.inserts[n]!.id}` }, event: plan.inserts[n]! });
 		} else {
 			failed += 1;
 		}
@@ -128,13 +142,27 @@ export async function syncMonth(input: SyncMonthInput, deps: SyncMonthDeps): Pro
 			failed += 1;
 		}
 	}
-	if (retries.length > 0) {
-		const retryResults = await client.batch(retries.map((r) => r.op));
-		for (const result of retryResults) {
-			if (ok(result)) {
-				created += 1;
-			} else {
+	if (taken.length > 0) {
+		const looked = await client.batch(taken.map((t) => t.op));
+		throwIfRateLimited(looked);
+		const writable = taken.filter((t, i) => {
+			const found = looked[i]?.body as GoogleEvent | undefined;
+			const ours = found?.status === "cancelled" || found?.extendedProperties?.private?.app === APP_TAG;
+			if (!ok(looked[i]) || !ours) {
 				failed += 1;
+				return false;
+			}
+			return true;
+		});
+		if (writable.length > 0) {
+			const retried = await client.batch(writable.map((t, i) => updateOp(t.event, `r${i}`)));
+			throwIfRateLimited(retried);
+			for (const result of retried) {
+				if (ok(result)) {
+					created += 1;
+				} else {
+					failed += 1;
+				}
 			}
 		}
 	}

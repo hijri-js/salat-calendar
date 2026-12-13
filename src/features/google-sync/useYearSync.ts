@@ -39,6 +39,7 @@ interface Run {
 	totals: MonthTotals;
 	calendarId: string | undefined;
 	totalDays: number;
+	usedLocal: boolean;
 }
 
 /** Days finished before chunk `index`. */
@@ -76,7 +77,10 @@ async function postChunk(
 
 export function useYearSync(config: SyncConfig) {
 	const [state, setState] = useState<YearSyncState>({ status: "idle" });
-	const token = useRef<{ value: string; expiresAt: number } | null>(null);
+	const token = useRef<{ value: string; expiresAt: number; scopes: string[] } | null>(null);
+	const mounted = useRef(true);
+	/** The Salat calendar from an earlier run in this tab, so "Sync again" reuses it. */
+	const lastCalendar = useRef<{ id: string; target: string } | null>(null);
 	const run = useRef<Run | null>(null);
 	const busy = useRef(false);
 	const abort = useRef<AbortController | null>(null);
@@ -86,13 +90,14 @@ export function useYearSync(config: SyncConfig) {
 		loadGoogleScript().catch(() => undefined);
 	}, []);
 	// Leaving the step stops the loop and drops the token.
-	useEffect(
-		() => () => {
+	useEffect(() => {
+		mounted.current = true;
+		return () => {
+			mounted.current = false;
 			abort.current?.abort();
 			token.current = null;
-		},
-		[],
-	);
+		};
+	}, []);
 
 	const loop = useCallback(async (current: Run) => {
 		const controller = new AbortController();
@@ -124,6 +129,10 @@ export function useYearSync(config: SyncConfig) {
 		});
 		current.totals = outcome.totals;
 		current.calendarId = outcome.calendarId;
+		if (outcome.calendarId) {
+			lastCalendar.current = { id: outcome.calendarId, target: current.config.target.kind };
+		}
+		current.usedLocal ||= outcome.usedLocal;
 		if (outcome.status === "aborted") {
 			return;
 		}
@@ -139,7 +148,7 @@ export function useYearSync(config: SyncConfig) {
 			});
 			return;
 		}
-		setState({ status: "done", totals: outcome.totals, usedLocal: outcome.usedLocal, from: current.from, to: current.to });
+		setState({ status: "done", totals: outcome.totals, usedLocal: current.usedLocal, from: current.from, to: current.to });
 	}, []);
 
 	/** Start a fresh year sync, or resume a paused one. Call from a click handler. */
@@ -150,7 +159,9 @@ export function useYearSync(config: SyncConfig) {
 		}
 		busy.current = true;
 		try {
-			const resuming = state.status === "paused" ? run.current : null;
+			// Resume an unfinished run, but only with the rules it started with.
+			const unfinished = run.current !== null && state.status !== "done" ? run.current : null;
+			const resuming = unfinished && JSON.stringify(unfinished.config) === JSON.stringify(config) ? unfinished : null;
 			const current: Run =
 				resuming ??
 				(() => {
@@ -164,13 +175,16 @@ export function useYearSync(config: SyncConfig) {
 						to,
 						index: 0,
 						totals: EMPTY_TOTALS,
-						calendarId: undefined,
+						calendarId: config.target.kind === "dedicated" && lastCalendar.current?.target === "dedicated" ? lastCalendar.current.id : undefined,
+						usedLocal: false,
 						totalDays: chunks.reduce((sum, chunk) => sum + chunkDays(chunk), 0),
 					};
 				})();
 			// A paused run keeps its token unless the pause was about the token or it has lapsed.
+			const wanted = scopesFor(current.config);
 			const needsToken =
 				token.current === null ||
+				!wanted.every((scope) => token.current!.scopes.includes(scope)) ||
 				token.current.expiresAt - Date.now() < 60_000 ||
 				(state.status === "paused" && (state.reason === "token-expired" || state.reason === "scope-missing"));
 			if (needsToken) {
@@ -178,7 +192,12 @@ export function useYearSync(config: SyncConfig) {
 				const pending = requestToken(scopesFor(current.config));
 				setState({ status: "connecting" });
 				const granted = await pending;
-				token.current = { value: granted.token, expiresAt: granted.expiresAt };
+				token.current = { value: granted.token, expiresAt: granted.expiresAt, scopes: wanted };
+			}
+			// The user may have left the step while the popup was open.
+			if (!mounted.current) {
+				token.current = null;
+				return;
 			}
 			run.current = current;
 			await loop(current);

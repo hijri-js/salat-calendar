@@ -29,6 +29,7 @@ interface FakeOptions {
 	existing?: GoogleEvent[];
 	primary?: GoogleEvent[];
 	status?: (op: BatchOp) => number;
+	body?: (op: BatchOp) => unknown;
 	calendars?: "none" | "fail" | { id: string; description: string }[];
 }
 
@@ -53,7 +54,7 @@ function fakeClient(options: FakeOptions = {}) {
 		},
 		async batch(ops): Promise<BatchResult[]> {
 			batches.push([...ops]);
-			return ops.map((op) => ({ id: op.id, status: options.status?.(op) ?? (op.method === "DELETE" ? 204 : 200), body: undefined }));
+			return ops.map((op) => ({ id: op.id, status: options.status?.(op) ?? (op.method === "DELETE" ? 204 : 200), body: options.body?.(op) }));
 		},
 	};
 	return { client, batches, listCalls, created };
@@ -99,12 +100,41 @@ describe("syncMonth", () => {
 		expect(result).toMatchObject({ created: 4, failed: 1 });
 	});
 
-	it("retries an insert that finds its id taken as an update", async () => {
-		const fake = fakeClient({ status: (op) => (op.id === "i0" ? 409 : 200) });
+	it("retries an insert whose id is taken by our own or a cancelled event as an update", async () => {
+		const fake = fakeClient({
+			status: (op) => (op.id === "i0" ? 409 : 200),
+			body: (op) => (op.method === "GET" ? { status: "cancelled" } : undefined),
+		});
 		const result = await syncMonth({ ...input, calendarId: "c" }, { client: fake.client, getTimings: async () => timings(["2026-11-13"]) });
 		expect(result).toMatchObject({ created: 5, failed: 0 });
-		expect(fake.batches[1]).toHaveLength(1);
-		expect(fake.batches[1]![0]).toMatchObject({ method: "PUT" });
+		expect(fake.batches[1]![0]).toMatchObject({ method: "GET" });
+		expect(fake.batches[2]![0]).toMatchObject({ method: "PUT" });
+	});
+
+	it("never overwrites someone else's event that holds the id", async () => {
+		const fake = fakeClient({
+			status: (op) => (op.id === "i0" ? 409 : 200),
+			body: (op) => (op.method === "GET" ? { status: "confirmed", summary: "Mine" } : undefined),
+		});
+		const result = await syncMonth({ ...input, calendarId: "c" }, { client: fake.client, getTimings: async () => timings(["2026-11-13"]) });
+		expect(result).toMatchObject({ created: 4, failed: 1 });
+		expect(fake.batches.flat().some((op) => op.method === "PUT")).toBe(false);
+	});
+
+	it("turns a rate-limited call inside a batch into a 429 so the client backs off", async () => {
+		const fake = fakeClient({
+			status: (op) => (op.id === "i2" ? 403 : 200),
+			body: (op) => (op.id === "i2" ? { error: { errors: [{ reason: "userRateLimitExceeded" }] } } : undefined),
+		});
+		await expect(
+			syncMonth({ ...input, calendarId: "c" }, { client: fake.client, getTimings: async () => timings(["2026-11-13"]) }),
+		).rejects.toMatchObject({ status: 429 });
+	});
+
+	it("lists existing events in the place's timezone", async () => {
+		const fake = fakeClient();
+		await syncMonth({ ...input, calendarId: "c" }, { client: fake.client, getTimings: async () => timings(["2026-11-13"]) });
+		expect(fake.listCalls[0]!.params.timeZone).toBe("Europe/London");
 	});
 
 	it("deletes tagged orphans in the chunk when replace is on, and treats 410 as done", async () => {

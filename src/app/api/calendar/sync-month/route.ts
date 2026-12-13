@@ -86,7 +86,7 @@ export async function POST(request: Request) {
 			if (error.status === 429 || (error.status === 403 && /rate/i.test(error.reason))) {
 				return fail(429, "Google is rate limiting this account", { code: "rate-limited" });
 			}
-			if (error.status === 403) {
+			if (error.status === 403 && /insufficient/i.test(error.reason)) {
 				return fail(403, "Google denied access: a permission is missing", { code: "scope-missing" });
 			}
 			if (error.status === 404) {
