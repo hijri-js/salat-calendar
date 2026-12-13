@@ -13,8 +13,9 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 import { buildPreviewBody, fetchPreview } from "@/features/preview";
 import type { DayTimings, SyncConfig } from "@/lib/prayer-engine/types";
+import { chunkDays, monthChunks, todayIn, yearRange } from "@/lib/sync/chunks";
 
-import { buildYearIcs, chunkDays, icsFileName, monthChunks, todayIn, yearRange } from "./icsFile";
+import { buildYearIcs, icsFileName } from "./icsFile";
 
 export type IcsDownloadState =
 	| { status: "idle" }

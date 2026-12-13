@@ -13,7 +13,9 @@ import { Download, LoaderCircle } from "lucide-react";
 
 import { PRAYERS, type SyncConfig } from "@/lib/prayer-engine/types";
 
-import { calendarNameFor, progressFraction } from "./icsFile";
+import { progressFraction } from "@/lib/sync/chunks";
+
+import { calendarNameFor } from "./icsFile";
 import { useIcsDownload } from "./useIcsDownload";
 
 interface DownloadCardProps {
