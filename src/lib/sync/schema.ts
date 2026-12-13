@@ -155,3 +155,32 @@ export const previewResponseSchema = z.object({
 		}),
 	),
 });
+
+/** Longest range one sync request may cover (plan §4.12): a month. */
+export const SYNC_MAX_DAYS = 31;
+
+/** `POST /api/calendar/sync-month` request (plan §4.4). The token is a header, never a field. */
+export const syncMonthRequestSchema = z
+	.object({
+		config: syncConfigSchema,
+		from: clockDate,
+		to: clockDate,
+		syncBatchId: z.uuid(),
+		/** Known from an earlier chunk, so the server does not look the calendar up again. */
+		calendarId: z.string().min(1).max(200).optional(),
+	})
+	.refine(
+		(request) => {
+			const span =
+				(Date.parse(`${request.to}T00:00:00Z`) - Date.parse(`${request.from}T00:00:00Z`)) / 86_400_000 + 1;
+			return span >= 1 && span <= SYNC_MAX_DAYS;
+		},
+		{ message: `Range must be 1–${SYNC_MAX_DAYS} days`, path: ["to"] },
+	)
+	// Timings are fetched for the place's timezone; without one there is nothing to sync.
+	.refine((request) => request.config.location.timezone !== undefined, {
+		message: "A place with a timezone is required",
+		path: ["config", "location", "timezone"],
+	});
+
+export type SyncMonthRequestValue = z.infer<typeof syncMonthRequestSchema>;
