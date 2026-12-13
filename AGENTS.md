@@ -48,7 +48,7 @@ Single-context: one `GLOSSARY.md` plus `docs/adr/` at the repo root. See `docs/a
 
 ### Subagents
 
-A `subagent` tool is available (user-level Pi extension). Roles defined in `~/.pi/agent/agents/`: `scout` (read-only recon), `planner`, `worker` (implementation), `reviewer` (read-only review — the review-loop reviewer of record), `docs-writer` (PR-2 style docs). Parallel implementation agents require separate git worktrees per the plan's subagent section; do not run two write-agents against one working tree.
+A `subagent` tool is available (user-level Pi extension). Roles defined in `<agent dir>/agents/`, where the agent dir is `D:\pi\agent` on Windows (set by the `PI_CODING_AGENT_DIR` user env var) and `~/.pi/agent` on macOS: `scout` (read-only recon), `planner`, `worker` (implementation), `reviewer` (read-only review — the review-loop reviewer of record), `docs-writer` (PR-2 style docs). Parallel implementation agents require separate git worktrees per the plan's subagent section; do not run two write-agents against one working tree.
 
 <!-- BEGIN:nextjs-agent-rules -->
 
