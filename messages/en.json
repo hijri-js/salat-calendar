@@ -182,12 +182,38 @@
 	},
 	"getIt": {
 		"heading": "Get it",
-		"syncHeading": "Sync to Google Calendar",
-		"syncBody": "Live events, vacation skip, one-click removal.",
-		"connectButton": "Connect Google and sync",
-		"pickACityFirst": "Pick a city first",
-		"comingSoon": "Coming soon",
-		"syncSoon": "Google sync arrives in a later release."
+		"pickACityFirst": "Pick a city first"
+	},
+	"gsync": {
+		"heading": "Sync to Google Calendar",
+		"body": "Real events in a calendar named Salat, for the next 12 months. Sync again any time: nothing is duplicated.",
+		"connect": "Connect Google and sync",
+		"connecting": "Waiting for Google…",
+		"syncing": "Syncing…",
+		"syncAgain": "Sync again",
+		"retryMonth": "Retry this month",
+		"reconnect": "Reconnect Google and continue",
+		"progressLabel": "Sync progress",
+		"progress": "Month {done} of {total}",
+		"notConfigured": "Google sign-in is not set up in this build.",
+		"summary": "Done: {created} added, {updated} updated, {deleted} removed, {unchanged} already correct.",
+		"skipped": "{count, plural, one {{countLatin} prayer was} other {{countLatin} prayers were}} skipped because of your out-of-office days.",
+		"failed": "{count, plural, one {{countLatin} event} other {{countLatin} events}} could not be saved. Sync again to retry them.",
+		"usedLocal": "Some months were calculated on our server because the prayer-times service was unavailable; times may differ by a minute or two.",
+		"paused": {
+			"token-expired": "Your Google sign-in expired. Reconnect to continue where it stopped.",
+			"scope-missing": "Google did not give the permission this needs. Reconnect and tick every box.",
+			"rate-limited": "Google asked us to slow down. Retry in a minute.",
+			"failed": "This month could not be synced. Retry it; finished months stay as they are."
+		},
+		"auth": {
+			"not-configured": "Google sign-in is not set up in this build.",
+			"script-failed": "Google's sign-in script could not be loaded. Check your connection and reload.",
+			"popup-closed": "The Google window was closed before you finished.",
+			"popup-blocked": "Your browser blocked the Google window. Allow pop-ups for this site and try again.",
+			"denied": "Google sign-in was not completed.",
+			"scope-missing": "Google did not give every permission needed. Try again and tick every box."
+		}
 	},
 	"notFound": {
 		"title": "Page not found",

@@ -13,7 +13,7 @@ This repo is **salat-calendar** (the folder was originally named `salaat-sync`).
 - **Use `@/` imports** for anything outside the current folder (e.g. `@/lib/prayer-engine/types`); plain relative `./` imports only within the same folder. The alias is configured in `tsconfig.json` and mirrored in `vitest.config.ts` — keep the two in sync if either changes.
 - **TypeScript strict**; Next.js App Router; Tailwind CSS v4 + native HTML elements + Lucide icons (see docs/adr/0001).
 - **i18n:** `next-intl`, routes `/en` and `/ar`, `dir="rtl"` for Arabic, numerals stay Latin, logical CSS properties (`ms-`, `pe-`).
-- **No database.** User rules live in this browser's `localStorage` (settings only, validated against the Zod contract on load; never a token); event ownership lives on the Google event tags.
+- **No database.** User rules live in this browser's `localStorage` (settings only, validated against the Zod contract on load; never a token; plus the id of the dedicated Salat calendar, which is not a credential, plan spike 1); event ownership lives on the Google event tags.
 - **Google access token never stored** — not in cookies, localStorage, server, or logs. No refresh token. Token travels in the `Authorization` header per request and is forgotten.
 - **Server never trusts client times.** Prayer times come from AlAdhan (cached) or the local `adhan` fallback, always server-side or via the shared engine.
 - The sync API touches only events tagged `extendedProperties.private.app = "salat-calendar"`.
@@ -48,7 +48,7 @@ Single-context: one `GLOSSARY.md` plus `docs/adr/` at the repo root. See `docs/a
 
 ### Subagents
 
-A `subagent` tool is available (user-level Pi extension). Roles defined in `~/.pi/agent/agents/`: `scout` (read-only recon), `planner`, `worker` (implementation), `reviewer` (read-only review — the review-loop reviewer of record), `docs-writer` (PR-2 style docs). Parallel implementation agents require separate git worktrees per the plan's subagent section; do not run two write-agents against one working tree.
+A `subagent` tool is available (user-level Pi extension). Roles defined in `<agent dir>/agents/`, where the agent dir is `D:\pi\agent` on Windows (set by the `PI_CODING_AGENT_DIR` user env var) and `~/.pi/agent` on macOS: `scout` (read-only recon), `planner`, `worker` (implementation), `reviewer` (read-only review — the review-loop reviewer of record), `docs-writer` (PR-2 style docs). Parallel implementation agents require separate git worktrees per the plan's subagent section; do not run two write-agents against one working tree.
 
 <!-- BEGIN:nextjs-agent-rules -->
 

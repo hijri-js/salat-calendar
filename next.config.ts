@@ -14,21 +14,25 @@ if (process.env.NODE_ENV === "production" && !process.env.SITE_URL) {
 }
 
 /**
- * Content Security Policy without nonces (Next.js CSP guide, "Without
- * Nonces"): nonces force every page to render per request, which would turn
- * off the static shell from `cacheComponents`. So inline scripts are allowed
- * for now. Before PR 7 handles Google tokens, tighten `script-src` (nonces or
- * experimental SRI hashes) and add Google's sign-in origins.
+ * Content Security Policy. Tested in PR 7 (plan §4.12): dropping
+ * 'unsafe-inline' from `script-src` blocks Next's inline bootstrap and RSC
+ * payload scripts (14 violations on /en); experimental SRI only covers external
+ * files, and nonces need per-request rendering, which Next documents as
+ * incompatible with `cacheComponents` / PPR and would put every page render
+ * on the Worker's small CPU budget. So inline scripts stay allowed, and the
+ * defence is narrower: external scripts must be same-origin or Google's sign-in script, no `eval` in production,
+ * `object-src 'none'`, and a token that lives only in memory.
  * Dev needs 'unsafe-eval' (React error overlays); production does not.
  */
 const csp = [
 	"default-src 'self'",
-	`script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
-	"style-src 'self' 'unsafe-inline'",
+	`script-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/client${isDev ? " 'unsafe-eval'" : ""}`,
+	"style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style",
+	"frame-src https://accounts.google.com/gsi/",
 	"img-src 'self' blob: data:",
 	"font-src 'self'",
 	// The city search runs in the browser against Open-Meteo (plan §2).
-	"connect-src 'self' https://geocoding-api.open-meteo.com",
+	"connect-src 'self' https://geocoding-api.open-meteo.com https://accounts.google.com/gsi/",
 	"object-src 'none'",
 	"base-uri 'self'",
 	"form-action 'self'",

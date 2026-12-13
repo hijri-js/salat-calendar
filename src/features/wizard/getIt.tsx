@@ -3,12 +3,11 @@
 /**
  * The "Get it" step (plan §6): the Google sync and the .ics download. Until
  * a place is set, the reason is shown next to the buttons, not only to
- * screen readers. The .ics download works (PR 6); Google sync is not wired
- * yet (PR 7), so its button stays disabled and says "Coming soon".
+ * screen readers. Two cards: the Google sync (PR 7) and the .ics download.
  */
 import { useTranslations } from "next-intl";
-import { CalendarSync } from "lucide-react";
 
+import { SyncCard } from "@/features/google-sync";
 import { DownloadCard } from "@/features/ics-export";
 import { NavButtons } from "@/features/rules";
 
@@ -38,24 +37,7 @@ export default function GetIt({ onBack }: { onBack?: () => void }) {
 			)}
 
 			<div className="grid gap-px overflow-hidden rounded-2xl border border-line bg-line grid-cols-[repeat(auto-fit,minmax(min(100%,18rem),1fr))]">
-				<article className="flex flex-col gap-3 bg-paper-raised p-5">
-					<h3 className="text-lg">{t("syncHeading")}</h3>
-					<p className="text-sm text-muted">{t("syncBody")}</p>
-					<div className="mt-auto flex flex-col items-start gap-1.5 pt-2">
-						<button
-							type="button"
-							disabled
-							aria-describedby={placeSet ? "getit-sync-soon" : PROBLEM_ID}
-							className="btn btn-primary"
-						>
-							<CalendarSync aria-hidden className="size-4" />
-							{t("connectButton")}
-						</button>
-						<p id="getit-sync-soon" className="text-xs text-muted">
-							<span className="font-semibold">{t("comingSoon")}</span> · {t("syncSoon")}
-						</p>
-					</div>
-				</article>
+				<SyncCard config={config} placeSet={placeSet} problemId={PROBLEM_ID} />
 				<DownloadCard config={config} placeSet={placeSet} problemId={PROBLEM_ID} />
 			</div>
 

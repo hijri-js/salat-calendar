@@ -44,14 +44,11 @@ Conclusions:
 - Field name confirmed: `timezone` (not `timezones`, not nested). The plan's geocoding design works as written.
 - Fair-use limit still unconfirmed precisely (Open-Meteo states free-for-non-commercial fair use; debounce + browser-side calls keep us well within it). Marked `(confirm)` only for the exact number; not blocking.
 
-## Spikes 1–4 (Google behaviour) — deferred to PR 7 check
+## Spikes 1–4 (Google behaviour)
 
-Status: open
+Status: resolved (spike 4 partly). Run 2026-12-13 against the owner's Google account (production build, localhost:3200, app in Testing mode).
 
-These need a real OAuth token from the GIS popup (Salat calendar rediscovery, deleted-event ID
-behaviour, batch size limit under Worker CPU, incremental scopes for an unverified app).
-The Google client now exists, so they run as part of the PR 7 browser check, per plan §10.
-No code assumptions depend on them that can't be flipped by then:
-- If the Salat calendar can't be rediscovered → keep its ID in the browser (already the planned fallback).
-- If deleted-event IDs can't be revived → add a version suffix to event IDs (already the planned fallback).
-- If a 155-event month exceeds Worker CPU → `chunks.ts` takes chunk size as a parameter (already planned).
+- **Spike 1, rediscovering the calendar: resolved, no.** After a page reload the app created a new "Salat" calendar each time (three after three syncs), so `calendar.app.created` does not let us find it again. The browser keeps the calendar id in `localStorage` (`calendarMemory.ts`); it is not a credential. Cost: clearing site data, or another browser, makes a new calendar.
+- **Spike 3, batch size and time: resolved for size, proxy for CPU.** A 31-day month (155 events, four batches of 50) fits one request and took 11–17 s wall clock, mostly Google's write time (a month of 5 events took 1.7 s). One month in thirteen got `rateLimitExceeded` inside a batch; the retry finished it, and the re-run reported the already-written events as unchanged (151), so the retry is safe. A 1 s pause between batches was added. Worker CPU is not measured: it needs wrangler (PR 9). Chunk size stays a parameter.
+- **Spike 4, popup for an unverified app: worked.** The popup, the unverified-app step and the three-scope consent worked for a test user. The exact wording and whether scopes can be unticked were not noted; the code handles an unticked scope (`hasGrantedAllScopes`) and shows a message.
+- **Spike 2, updating a deleted event's id: resolved, yes.** An event deleted by hand came back when synced again: the list shows it as cancelled, and the update sets it confirmed (summary: 1 updated, 1,819 already correct). No version suffix is needed. After the calendar id fix, a full year was 1,820 added the first time, and a reload plus re-sync used the same single calendar.

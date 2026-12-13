@@ -8,3 +8,6 @@ auditConfig:
     # picomatch ReDoS, dev-only tooling, no patched release (2026-11-17).
     # Remove when Dependabot offers a fix.
     - GHSA-fc5q-39xc-vjpf
+overrides:
+  # Audit: cross-spawn <7.1.1 command injection on Windows (dev-only, via eslint). Remove once eslint's own range allows >=7.1.1.
+  cross-spawn: '^7.1.1'
