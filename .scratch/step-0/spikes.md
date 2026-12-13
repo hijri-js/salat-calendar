@@ -46,9 +46,9 @@ Conclusions:
 
 ## Spikes 1–4 (Google behaviour)
 
-Status: partly resolved. Run 2026-12-13 against the owner's Google account (production build, localhost:3200, app in Testing mode).
+Status: resolved (spike 4 partly). Run 2026-12-13 against the owner's Google account (production build, localhost:3200, app in Testing mode).
 
 - **Spike 1, rediscovering the calendar: resolved, no.** After a page reload the app created a new "Salat" calendar each time (three after three syncs), so `calendar.app.created` does not let us find it again. The browser keeps the calendar id in `localStorage` (`calendarMemory.ts`); it is not a credential. Cost: clearing site data, or another browser, makes a new calendar.
 - **Spike 3, batch size and time: resolved for size, proxy for CPU.** A 31-day month (155 events, four batches of 50) fits one request and took 11–17 s wall clock, mostly Google's write time (a month of 5 events took 1.7 s). One month in thirteen got `rateLimitExceeded` inside a batch; the retry finished it, and the re-run reported the already-written events as unchanged (151), so the retry is safe. A 1 s pause between batches was added. Worker CPU is not measured: it needs wrangler (PR 9). Chunk size stays a parameter.
-- **Spike 4, popup for an unverified app: open.** The popup and multi-scope consent worked; the exact wording and whether scopes can be unticked still need noting.
-- **Spike 2, updating a deleted event's id: open.** Not yet tested by hand. The server only overwrites an id-clash event after reading it (ours or cancelled).
+- **Spike 4, popup for an unverified app: worked.** The popup, the unverified-app step and the three-scope consent worked for a test user. The exact wording and whether scopes can be unticked were not noted; the code handles an unticked scope (`hasGrantedAllScopes`) and shows a message.
+- **Spike 2, updating a deleted event's id: resolved, yes.** An event deleted by hand came back when synced again: the list shows it as cancelled, and the update sets it confirmed (summary: 1 updated, 1,819 already correct). No version suffix is needed. After the calendar id fix, a full year was 1,820 added the first time, and a reload plus re-sync used the same single calendar.

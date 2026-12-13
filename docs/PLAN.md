@@ -808,7 +808,7 @@ flowchart LR
 
 ### PR 7: Google connect and sync
 
-- Prerequisites: Spikes 1 and 3 resolved (see `.scratch/step-0/spikes.md`: the calendar id is kept in the browser; a month fits one request); 2 and 4 open. CSP: Google sign-in origins added; `'unsafe-inline'` kept after testing (nonces and SRI do not fit the static shell, see 4.7).
+- Prerequisites: Spikes 1–4 run (see `.scratch/step-0/spikes.md`): the calendar id is kept in the browser; a deleted event's id can be updated back; a month fits one request (Worker CPU still unmeasured until PR 9); the popup works for a test user. CSP: Google sign-in origins added; `'unsafe-inline'` kept after testing (nonces and SRI do not fit the static shell, see 4.7).
 - Token popup, scopes from 4.7, `google-sync/server/*`, `/api/calendar/sync-month`, paced `useYearSync`, progress and summary UI.
 - Tests: reconcile (insert/update/delete/replace-off), OOO parsing, chunk maths, batch encoding and partial failures, route validation, missing-token rejection.
 - **Check (needs 8.1):** sync a year into a test account; sync again and get 0 created; change the offset and re-sync, events move; add a vacation event and those days are skipped.
