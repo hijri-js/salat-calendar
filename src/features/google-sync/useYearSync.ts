@@ -121,7 +121,7 @@ export function useYearSync(config: SyncConfig) {
 			totals: current.totals,
 			calendarId: current.calendarId,
 			signal: controller.signal,
-			post: (chunk, calendarId) => postChunk(token.current!.value, current, chunk, calendarId, controller.signal),
+			post: (chunk, calendarId) => postChunk(token.current?.value ?? "", current, chunk, calendarId, controller.signal),
 			onProgress: ({ index, totals }) => {
 				current.index = index + 1;
 				current.totals = totals;
@@ -164,7 +164,7 @@ export function useYearSync(config: SyncConfig) {
 		busy.current = true;
 		try {
 			// Resume an unfinished run, but only with the rules it started with.
-			const unfinished = run.current !== null && state.status !== "done" ? run.current : null;
+			const unfinished = run.current !== null && run.current.index < run.current.chunks.length ? run.current : null;
 			const resuming = unfinished && JSON.stringify(unfinished.config) === JSON.stringify(config) ? unfinished : null;
 			const current: Run =
 				resuming ??
@@ -211,6 +211,10 @@ export function useYearSync(config: SyncConfig) {
 			run.current = current;
 			await loop(current);
 		} catch (error) {
+			// A failed reconnect must not leave a token the server already rejected.
+			if (state.status === "paused" && (state.reason === "token-expired" || state.reason === "scope-missing")) {
+				token.current = null;
+			}
 			setState({ status: "authError", code: error instanceof AuthError ? error.code : "denied" });
 		} finally {
 			busy.current = false;
