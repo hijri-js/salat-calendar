@@ -49,11 +49,11 @@ export default async function LegalPage({ kind, locale }: { kind: LegalKind; loc
 				{doc.sections.map((section) => (
 					<section key={section.heading} className="flex flex-col gap-3">
 						<h2 className="text-lg">{section.heading}</h2>
-						{section.paragraphs?.map((text) => <p key={text}>{linkify(text)}</p>)}
+						{section.paragraphs?.map((text, i) => <p key={i}>{linkify(text)}</p>)}
 						{section.items ? (
 							<ul className="flex list-disc flex-col gap-2 ps-6">
-								{section.items.map((item) => (
-									<li key={item.text}>
+								{section.items.map((item, i) => (
+									<li key={i}>
 										{item.term ? (
 											<>
 												<code dir="ltr" className="break-all text-sm">{item.term}</code>{" "}
@@ -64,7 +64,7 @@ export default async function LegalPage({ kind, locale }: { kind: LegalKind; loc
 								))}
 							</ul>
 						) : null}
-						{section.closing?.map((text) => <p key={text}>{linkify(text)}</p>)}
+						{section.closing?.map((text, i) => <p key={i}>{linkify(text)}</p>)}
 					</section>
 				))}
 			</main>

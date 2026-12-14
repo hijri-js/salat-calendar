@@ -34,13 +34,7 @@ const amiri = Amiri({
 	weight: ["400", "700"],
 });
 
-/**
- * The root layout must read the locale for <html lang dir>, so it cannot be
- * part of a shared instant shell. Each locale is still prerendered from
- * generateStaticParams; only the dev-time instant-navigation check is opted
- * out here (switching language is a full navigation anyway).
- */
-
+/** Each locale is prerendered from generateStaticParams. */
 export function generateStaticParams() {
 	return routing.locales.map((locale) => ({ locale }));
 }

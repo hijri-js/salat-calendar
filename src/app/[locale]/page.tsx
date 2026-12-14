@@ -1,7 +1,10 @@
+import { notFound } from "next/navigation";
+import { hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
 import Wizard from "@/features/wizard/wizard";
 import AlternateLinks from "@/i18n/alternateLinks";
+import { routing } from "@/i18n/routing";
 
 /**
  * The wizard lives at /en and /ar; all state is client-side. Title,
@@ -11,6 +14,9 @@ import AlternateLinks from "@/i18n/alternateLinks";
  */
 export default async function WizardPage({ params }: { params: Promise<{ locale: string }> }) {
 	const { locale } = await params;
+	if (!hasLocale(routing.locales, locale)) {
+		notFound();
+	}
 	setRequestLocale(locale);
 	const t = await getTranslations({ locale, namespace: "app" });
 	return (

@@ -288,12 +288,7 @@
 			"privacy": "Privacy policy",
 			"terms": "Terms of use"
 		},
-		"syncNote": {
-			"before": "Before you connect, read the",
-			"privacy": "privacy policy",
-			"and": "and the",
-			"terms": "terms of use"
-		},
+		"syncNote": "Before you connect, read the <privacy>privacy policy</privacy> and the <terms>terms of use</terms>.",
 		"privacy": {
 			"title": "Privacy policy",
 			"updated": "Last updated: 14 December 2026",
