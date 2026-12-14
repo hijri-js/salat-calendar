@@ -219,7 +219,7 @@ These six items come straight from the plan section 2 backlog row. None blocks v
 
 ### D5. Global KV cache
 - Story: as a visitor, my first preview of a popular city is fast wherever I am.
-- Acceptance criteria: Cloudflare KV backs the TimingsCache interface; the per-data-centre Cache API limitation from the plan section 4.9 goes away; no interface change for callers.
+- Acceptance criteria: Cloudflare KV backs the TimingsCache interface; the per-data-centre and custom-domain-only limits of the Cache API (plan section 4.9) go away; no interface change for callers.
 - Tasks: add the KV backend, keep the local Map for tests, compare cost and hit rates.
 
 ### D6. Hosted .ics subscribe URL
@@ -227,8 +227,13 @@ These six items come straight from the plan section 2 backlog row. None blocks v
 - Acceptance criteria: a URL serves a rules-generated .ics on demand; the plan section 4.10 trade-offs are reconsidered, including server rules storage.
 - Tasks: design the route and the storage of rules with the owner; note that hosted rules storage is the third thing a database would be needed for.
 
+### D7. Turn Cache Components back on
+- Story: as a maintainer, I can use Next's Cache Components again.
+- Acceptance criteria: `cacheComponents` and `partialPrefetching` are on in `next.config.ts` and every page still returns 200 under `wrangler dev`.
+- Tasks: wait for OpenNext's Cloudflare adapter to ship Cache Components support (upstream PR opennextjs-cloudflare#1318, open on 2026-12-14), then re-test. They were turned off in PR 9 because every page hung with a 500 on the Worker. The app uses no `use cache`, so nothing is lost meanwhile.
+
 ## Status of this file
 
-- v1 epics (as of 2026-11-25): **E1 to E4 done** (PR 3 to PR 6, plus follow-ups #21 to #26). **E5 to E7 not started**; E5 (Google sync) is next.
-- Deferred D1 to D6: not scheduled, except D2's first half (settings saved in the browser), done in #23. D3, D4, and D6 each need an owner decision before any code, because the plan rules out the storage they seem to need.
+- v1 epics (as of 2026-11-25): **E1 to E4 done** (PR 3 to PR 6, plus follow-ups #21 to #26). **E5 and E6 done** (PR 7 and PR 8, #34). **E7 built in PR 9** (privacy and terms pages, Worker build and config, `docs/VERIFICATION.md`); the first deploy, the custom domain and Google verification are the owner's steps.
+- Deferred D1 to D7: not scheduled, except D2's first half (settings saved in the browser), done in #23. D3, D4, and D6 each need an owner decision before any code, because the plan rules out the storage they seem to need.
 - Per the issue-tracker convention, each story becomes an issue file under .scratch/<feature>/ with a Status line when work starts.

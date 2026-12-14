@@ -26,6 +26,7 @@ So Cache API calls from our route-handler code run fine under OpenNext on Worker
 Conclusions:
 
 - `TimingsCache` Cache-API implementation is viable as planned. No need to switch to KV.
+- Re-tested in PR 9 (2026-12-14) by running the OpenNext build under `wrangler dev`: a POST to `/api/prayers/preview` stored the month in `caches.default` (visible as a cache blob holding the timings JSON) and repeats were faster. Caveat from Cloudflare's docs: Cache API operations have no effect on `*.workers.dev`, only on a custom domain or route.
 - Local dev (`next dev` / `wrangler dev`) still uses the in-memory `Map` implementation, exactly as the plan specifies — no change.
 - Backlog note stays: KV swap-in remains possible behind the same interface.
 
