@@ -44,6 +44,8 @@ describe("POST /api/calendar/cleanup guards", () => {
 		expect((await call({ body: { action: "count" } })).status).toBe(400);
 		expect((await call({ body: { action: "count", calendarId: "a/../b" } })).status).toBe(400);
 		expect((await call({ body: { action: "finish", calendarId: "primary" } })).status).toBe(400);
+		// An email-style id is someone's main calendar, never ours to delete.
+		expect((await call({ body: { action: "finish", calendarId: "someone@gmail.com" } })).status).toBe(400);
 	});
 	it("never puts the token in a response", async () => {
 		expect(await (await call({ body: { action: "x" } })).text()).not.toContain("ya29.test-token");

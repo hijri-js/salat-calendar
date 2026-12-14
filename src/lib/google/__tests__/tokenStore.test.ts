@@ -4,7 +4,7 @@ const requestToken = vi.fn();
 const revokeToken = vi.fn(async () => undefined);
 vi.mock("@/lib/google/googleAuth", () => ({ requestToken, revokeToken }));
 
-const { currentToken, disconnect, ensureToken, forgetToken, hasToken, subscribeToken } = await import("@/lib/google/tokenStore");
+const { currentToken, disconnect, ensureToken, forgetToken, getActivity, hasToken, setActivity, subscribeToken, wasDisconnected } = await import("@/lib/google/tokenStore");
 
 const SCOPE_A = "scope-a";
 const SCOPE_B = "scope-b";
@@ -77,5 +77,27 @@ describe("tokenStore", () => {
 		off();
 		forgetToken();
 		expect(listener).toHaveBeenCalledTimes(2);
+	});
+
+	it("remembers a Disconnect until the next sign-in, but not a plain forget", async () => {
+		requestToken.mockResolvedValue({ token: "t1", expiresAt: Date.now() + 3_600_000 });
+		await ensureToken([SCOPE_A]);
+		forgetToken();
+		expect(wasDisconnected()).toBe(false);
+		await disconnect();
+		expect(wasDisconnected()).toBe(true);
+		await ensureToken([SCOPE_A]);
+		expect(wasDisconnected()).toBe(false);
+	});
+
+	it("tracks what is using the token and tells subscribers", () => {
+		const listener = vi.fn();
+		const off = subscribeToken(listener);
+		setActivity("sync");
+		setActivity("sync");
+		expect(getActivity()).toBe("sync");
+		setActivity(null);
+		expect(listener).toHaveBeenCalledTimes(2);
+		off();
 	});
 });

@@ -12,7 +12,7 @@ import { chunkDays, monthChunks, todayIn, yearRange } from "@/lib/sync/chunks";
 
 import { readCalendarId, writeCalendarId } from "@/lib/google/calendarMemory";
 import { AuthError, loadGoogleScript, scopesFor, type AuthFailure } from "@/lib/google/googleAuth";
-import { currentToken, ensureToken, forgetToken } from "@/lib/google/tokenStore";
+import { currentToken, ensureToken, forgetToken, getActivity, setActivity } from "@/lib/google/tokenStore";
 import {
 	EMPTY_TOTALS,
 	runYearSync,
@@ -158,10 +158,11 @@ export function useYearSync(config: SyncConfig) {
 	/** Start a fresh year sync, or resume a paused one. Call from a click handler. */
 	const start = useCallback(async () => {
 		const timeZone = config.location.timezone;
-		if (busy.current || timeZone === undefined || timeZone === "") {
+		if (busy.current || getActivity() !== null || timeZone === undefined || timeZone === "") {
 			return;
 		}
 		busy.current = true;
+		setActivity("sync");
 		try {
 			// Resume an unfinished run, but only with the rules it started with.
 			const unfinished = run.current !== null && run.current.index < run.current.chunks.length ? run.current : null;
@@ -210,6 +211,7 @@ export function useYearSync(config: SyncConfig) {
 			setState({ status: "authError", code: error instanceof AuthError ? error.code : "denied" });
 		} finally {
 			busy.current = false;
+			setActivity(null);
 		}
 	}, [config, state, loop]);
 

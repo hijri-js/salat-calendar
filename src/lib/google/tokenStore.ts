@@ -14,6 +14,10 @@ interface HeldToken {
 }
 
 let held: HeldToken | null = null;
+/** What is using the token right now, so sync, cleanup and Disconnect do not collide. */
+export type Activity = "sync" | "cleanup" | null;
+let activity: Activity = null;
+let userDisconnected = false;
 const listeners = new Set<() => void>();
 
 function emit(): void {
@@ -25,6 +29,22 @@ function emit(): void {
 export function subscribeToken(listener: () => void): () => void {
 	listeners.add(listener);
 	return () => listeners.delete(listener);
+}
+
+export function getActivity(): Activity {
+	return activity;
+}
+
+export function setActivity(next: Activity): void {
+	if (activity !== next) {
+		activity = next;
+		emit();
+	}
+}
+
+/** True after Disconnect, until the next sign-in. */
+export function wasDisconnected(): boolean {
+	return userDisconnected;
 }
 
 export function hasToken(): boolean {
@@ -52,6 +72,7 @@ export function ensureToken(scopes: string[], renew = false): Promise<string> {
 	}
 	return requestToken(scopes).then((granted) => {
 		held = { value: granted.token, expiresAt: granted.expiresAt, scopes };
+		userDisconnected = false;
 		emit();
 		return granted.token;
 	});
@@ -67,6 +88,7 @@ export function forgetToken(): void {
 /** Revoke the token at Google, then forget it. */
 export async function disconnect(): Promise<void> {
 	const token = held?.value;
+	userDisconnected = true;
 	forgetToken();
 	if (token !== undefined) {
 		await revokeToken(token);

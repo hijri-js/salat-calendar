@@ -200,6 +200,11 @@ export const cleanupRequestSchema = z
 	.refine((request) => request.action !== "finish" || request.calendarId !== "primary", {
 		message: "The primary calendar cannot be removed",
 		path: ["calendarId"],
+	})
+	// Calendars this app creates have ids of this form; an email address is someone's main calendar.
+	.refine((request) => request.action !== "finish" || request.calendarId.endsWith("@group.calendar.google.com"), {
+		message: "Only a secondary calendar can be removed",
+		path: ["calendarId"],
 	});
 
 export type CleanupRequestValue = z.infer<typeof cleanupRequestSchema>;

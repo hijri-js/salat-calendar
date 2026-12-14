@@ -39,6 +39,13 @@ describe("runCleanup", () => {
 		expect(outcome).toMatchObject({ deleted: 208, failed: 1 });
 	});
 
+	it("keeps the stuck count and skips the calendar when an earlier page had failures", async () => {
+		const finish = vi.fn(async () => ({ calendarDeleted: true }));
+		const outcome = await runCleanup({ deletePage: pages(page(98, true, 2), page(40, false, 0)), finish, sleep: noWait });
+		expect(outcome).toMatchObject({ deleted: 138, failed: 2, calendarDeleted: false });
+		expect(finish).not.toHaveBeenCalled();
+	});
+
 	it("removes the calendar only after a clean run, and not when events failed", async () => {
 		const finish = vi.fn(async () => ({ calendarDeleted: true }));
 		expect(await runCleanup({ deletePage: pages(page(3, false)), finish, sleep: noWait })).toMatchObject({ calendarDeleted: true });

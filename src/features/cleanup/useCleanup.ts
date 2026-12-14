@@ -9,8 +9,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { clearCalendarId, readCalendarId } from "@/lib/google/calendarMemory";
-import { AuthError, scopesFor, type AuthFailure } from "@/lib/google/googleAuth";
-import { currentToken, ensureToken, forgetToken } from "@/lib/google/tokenStore";
+import { AuthError, loadGoogleScript, scopesFor, type AuthFailure } from "@/lib/google/googleAuth";
+import { currentToken, ensureToken, forgetToken, getActivity, setActivity } from "@/lib/google/tokenStore";
 
 import { CleanupCallError, pauseReasonOf, runCleanup, type CleanupPauseReason, type PageResult } from "./cleanupRunner";
 
@@ -57,6 +57,7 @@ export function useCleanup(target: Target) {
 	const pending = useRef<{ calendarId: string; count: number } | null>(null);
 
 	useEffect(() => {
+		loadGoogleScript().catch(() => undefined);
 		mounted.current = true;
 		return () => {
 			mounted.current = false;
@@ -68,7 +69,7 @@ export function useCleanup(target: Target) {
 
 	/** Step 1, from the click: sign in if needed, then count what would be removed. */
 	const begin = useCallback(async () => {
-		if (busy.current) {
+		if (busy.current || getActivity() !== null) {
 			return;
 		}
 		const calendarId = target === "primary" ? "primary" : readCalendarId();
@@ -77,6 +78,7 @@ export function useCleanup(target: Target) {
 			return;
 		}
 		busy.current = true;
+		setActivity("cleanup");
 		try {
 			// First call after the click: the popup keeps its user gesture.
 			const signedIn = ensureToken(scopes, state.status === "paused" && (state.reason === "token-expired" || state.reason === "scope-missing"));
@@ -98,6 +100,7 @@ export function useCleanup(target: Target) {
 			handleFailure(error, setState);
 		} finally {
 			busy.current = false;
+			setActivity(null);
 		}
 	}, [target, scopes, state]);
 
@@ -108,6 +111,7 @@ export function useCleanup(target: Target) {
 			return;
 		}
 		busy.current = true;
+		setActivity("cleanup");
 		const controller = new AbortController();
 		abort.current = controller;
 		try {
@@ -141,14 +145,14 @@ export function useCleanup(target: Target) {
 			handleFailure(error, setState);
 		} finally {
 			busy.current = false;
+			setActivity(null);
 		}
 	}, [target, scopes]);
 
 	const cancel = useCallback(() => {
-		if (!busy.current) {
-			pending.current = null;
-			setState({ status: "idle" });
-		}
+		// Only a dialog that is still waiting is cancelled: a result must not be overwritten by its close event.
+		pending.current = null;
+		setState((s) => (s.status === "confirm" ? { status: "idle" } : s));
 	}, []);
 
 	return { state, begin, confirm, cancel };

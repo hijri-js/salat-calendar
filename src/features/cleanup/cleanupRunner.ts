@@ -101,8 +101,8 @@ export async function runCleanup(options: CleanupRunOptions): Promise<CleanupOut
 			return { status: "paused", reason: page.reason, deleted, failed };
 		}
 		deleted += page.value.deleted;
-		// Events that failed come back on the next list, so the latest page's count is the stuck total.
-		failed = page.value.failed;
+		// Events that failed come back on the next list, so the highest page count is the stuck total.
+		failed = Math.max(failed, page.value.failed);
 		options.onProgress?.({ deleted, failed });
 		// Failed events come back on the next list; stop when a page made no progress.
 		if (!page.value.more || page.value.deleted === 0) {

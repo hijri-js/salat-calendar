@@ -6,10 +6,11 @@
  * and restores focus to the button. It states the count and that the user's
  * own events are untouched.
  */
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useSyncExternalStore } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { LoaderCircle, Trash2 } from "lucide-react";
 
+import { getActivity, subscribeToken } from "@/lib/google/tokenStore";
 import { progressFraction } from "@/lib/sync/chunks";
 
 import { useCleanup } from "./useCleanup";
@@ -27,6 +28,8 @@ export default function CleanupButton({ target }: CleanupButtonProps) {
 	const dialog = useRef<HTMLDialogElement>(null);
 	const number = new Intl.NumberFormat(`${locale}-u-nu-latn`);
 	const busy = state.status === "counting" || state.status === "running";
+	// A year sync is writing to the same calendar: wait for it.
+	const syncing = useSyncExternalStore(subscribeToken, () => getActivity() === "sync", () => false);
 
 	useEffect(() => {
 		const element = dialog.current;
@@ -42,7 +45,7 @@ export default function CleanupButton({ target }: CleanupButtonProps) {
 
 	return (
 		<div className="flex flex-col items-start gap-1.5">
-			<button type="button" aria-busy={busy} aria-describedby={STATUS_ID} onClick={() => void begin()} className="btn text-danger">
+			<button type="button" aria-busy={busy} aria-disabled={syncing} aria-describedby={STATUS_ID} onClick={() => void begin()} className="btn text-danger">
 				{busy ? (
 					<LoaderCircle aria-hidden className="size-4 animate-spin motion-reduce:animate-none" />
 				) : (
