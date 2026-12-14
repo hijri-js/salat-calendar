@@ -11,7 +11,8 @@ import type { SyncConfig } from "@/lib/prayer-engine/types";
 import { chunkDays, monthChunks, todayIn, yearRange } from "@/lib/sync/chunks";
 
 import { readCalendarId, writeCalendarId } from "@/lib/google/calendarMemory";
-import { AuthError, loadGoogleScript, requestToken, scopesFor, type AuthFailure } from "@/lib/google/googleAuth";
+import { AuthError, loadGoogleScript, scopesFor, type AuthFailure } from "@/lib/google/googleAuth";
+import { currentToken, ensureToken, forgetToken } from "@/lib/google/tokenStore";
 import {
 	EMPTY_TOTALS,
 	runYearSync,
@@ -78,7 +79,6 @@ async function postChunk(
 
 export function useYearSync(config: SyncConfig) {
 	const [state, setState] = useState<YearSyncState>({ status: "idle" });
-	const token = useRef<{ value: string; expiresAt: number; scopes: string[] } | null>(null);
 	const mounted = useRef(true);
 	/** The Salat calendar from an earlier run in this tab, so "Sync again" reuses it. */
 	const lastCalendar = useRef<{ id: string; target: string } | null>(null);
@@ -96,7 +96,7 @@ export function useYearSync(config: SyncConfig) {
 		return () => {
 			mounted.current = false;
 			abort.current?.abort();
-			token.current = null;
+			forgetToken();
 		};
 	}, []);
 
@@ -121,7 +121,7 @@ export function useYearSync(config: SyncConfig) {
 			totals: current.totals,
 			calendarId: current.calendarId,
 			signal: controller.signal,
-			post: (chunk, calendarId) => postChunk(token.current?.value ?? "", current, chunk, calendarId, controller.signal),
+			post: (chunk, calendarId) => postChunk(currentToken() ?? "", current, chunk, calendarId, controller.signal),
 			onProgress: ({ index, totals }) => {
 				current.index = index + 1;
 				current.totals = totals;
@@ -189,23 +189,15 @@ export function useYearSync(config: SyncConfig) {
 						totalDays: chunks.reduce((sum, chunk) => sum + chunkDays(chunk), 0),
 					};
 				})();
-			// A paused run keeps its token unless the pause was about the token or it has lapsed.
-			const wanted = scopesFor(current.config);
-			const needsToken =
-				token.current === null ||
-				!wanted.every((scope) => token.current!.scopes.includes(scope)) ||
-				token.current.expiresAt - Date.now() < 60_000 ||
-				(state.status === "paused" && (state.reason === "token-expired" || state.reason === "scope-missing"));
-			if (needsToken) {
-				// First call after the click: the popup keeps its user gesture.
-				const pending = requestToken(scopesFor(current.config));
-				setState({ status: "connecting" });
-				const granted = await pending;
-				token.current = { value: granted.token, expiresAt: granted.expiresAt, scopes: wanted };
-			}
+			// First call after the click: the popup keeps its user gesture. A paused
+			// run keeps its token unless the pause was about the token itself.
+			const renew = state.status === "paused" && (state.reason === "token-expired" || state.reason === "scope-missing");
+			const pending = ensureToken(scopesFor(current.config), renew);
+			setState({ status: "connecting" });
+			await pending;
 			// The user may have left the step while the popup was open.
 			if (!mounted.current) {
-				token.current = null;
+				forgetToken();
 				return;
 			}
 			run.current = current;
@@ -213,7 +205,7 @@ export function useYearSync(config: SyncConfig) {
 		} catch (error) {
 			// A failed reconnect must not leave a token the server already rejected.
 			if (state.status === "paused" && (state.reason === "token-expired" || state.reason === "scope-missing")) {
-				token.current = null;
+				forgetToken();
 			}
 			setState({ status: "authError", code: error instanceof AuthError ? error.code : "denied" });
 		} finally {
