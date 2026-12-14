@@ -43,6 +43,9 @@ const eslintConfig = defineConfig([
 		"next-env.d.ts",
 		// Test and coverage artifacts:
 		"coverage/**",
+		// Cloudflare build output:
+		".open-next/**",
+		".wrangler/**",
 	]),
 ]);
 

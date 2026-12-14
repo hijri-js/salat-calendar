@@ -1,8 +1,10 @@
 allowBuilds:
   '@parcel/watcher': true
   '@swc/core': true
+  esbuild: true
   sharp: false
   unrs-resolver: false
+  workerd: true
 auditConfig:
   ignoreGhsas:
     # picomatch ReDoS, dev-only tooling, no patched release (2026-11-17).
