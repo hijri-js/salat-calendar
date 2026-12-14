@@ -18,7 +18,7 @@ if (process.env.NODE_ENV === "production" && !process.env.SITE_URL) {
  * 'unsafe-inline' from `script-src` blocks Next's inline bootstrap and RSC
  * payload scripts (14 violations on /en); experimental SRI only covers external
  * files, and nonces need per-request rendering, which Next documents as
- * incompatible with `cacheComponents` / PPR and would put every page render
+ * incompatible with static prerendering and would put every page render
  * on the Worker's small CPU budget. So inline scripts stay allowed, and the
  * defence is narrower: external scripts must be same-origin or Google's sign-in script, no `eval` in production,
  * `object-src 'none'`, and a token that lives only in memory.
@@ -49,13 +49,16 @@ const securityHeaders = [
 	{ key: "Permissions-Policy", value: "camera=(), microphone=(), payment=(), usb=(), geolocation=(self)" },
 ];
 
+// Cache Components and Partial Prefetching are off on purpose: OpenNext's
+// Cloudflare adapter (1.21) does not support them yet (every page 500s on the
+// Worker; upstream PR opennextjs-cloudflare#1318). The app uses no `use cache`.
+// Turn them back on once the adapter ships support.
 const nextConfig: NextConfig = {
 	poweredByHeader: false,
 	async headers() {
 		return [{ source: "/(.*)", headers: securityHeaders }];
 	},
-	cacheComponents: true,
-	partialPrefetching: true,
+	cacheComponents: false,
 	turbopack: {
 		rules: {
 			"*.css": {

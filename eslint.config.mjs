@@ -11,7 +11,7 @@ import nextTs from "eslint-config-next/typescript";
  * imports that go into another feature's internals (alias or relative, at
  * any depth) while leaving the bare folder path alone.
  */
-const features = ["wizard", "location", "rules", "preview", "ics-export", "google-sync", "cleanup"];
+const features = ["legal", "wizard", "location", "rules", "preview", "ics-export", "google-sync", "cleanup"];
 
 const crossFeatureGuards = features.map((feature) => ({
 	files: [`src/features/${feature}/**`],
@@ -43,6 +43,9 @@ const eslintConfig = defineConfig([
 		"next-env.d.ts",
 		// Test and coverage artifacts:
 		"coverage/**",
+		// Cloudflare build output:
+		".open-next/**",
+		".wrangler/**",
 	]),
 ]);
 

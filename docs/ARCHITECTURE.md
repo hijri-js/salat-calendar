@@ -5,7 +5,7 @@ Source of truth: [docs/PLAN.md](./PLAN.md), sections 4 and 5. This document tran
 Two updates from the Step 0 spikes (`.scratch/step-0/spikes.md`, checked 2026-11-14):
 
 - The Google daily request cap (1,000,000 per project per 24 h) is now **confirmed from Google's own quota page**. It was marked "(confirm)" in the plan; it no longer is.
-- `caches.default` (Cloudflare Cache API) works under OpenNext on Workers, so the `TimingsCache` design is viable as planned. The exact Open-Meteo fair-use number is still unconfirmed and stays marked "(confirm)".
+- `caches.default` (Cloudflare Cache API) works under OpenNext on Workers (re-tested in PR 9 with `wrangler dev`), so the `TimingsCache` design is viable as planned. It has no effect on `*.workers.dev`, only on a custom domain. The exact Open-Meteo fair-use number is still unconfirmed and stays marked "(confirm)".
 
 Everything here is plain English, short sentences, diagrams first.
 
@@ -299,7 +299,7 @@ flowchart LR
 - Storage: Cloudflare's built-in Cache API (`caches.default`). Free, no extra service, no secret. The Step 0 spike found that OpenNext's own adapter relies on the Cache API inside its generated Worker, so our code can use it the same way.
 - A `TimingsCache` interface has two implementations: Cache API on Workers, in-memory `Map` for local dev and tests.
 - A cache hit makes no AlAdhan call. The local fallback result is **never cached**.
-- Limit: the cache is per Cloudflare data centre, not global. Backlog: swap in Cloudflare KV behind the same interface.
+- Limits: the cache is per Cloudflare data centre, not global, and it only works on a custom domain or route (Cloudflare documents no effect on `*.workers.dev`). Backlog: swap in Cloudflare KV behind the same interface.
 
 ## 10. Static `.ics` download
 

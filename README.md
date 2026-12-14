@@ -57,7 +57,7 @@ flowchart LR
 
 | Works today | Coming next |
 | --- | --- |
-| Six-step wizard in English and Arabic, city search and GPS, live preview with real adhan times, settings saved in the browser, `.ics` download for a rolling year | Google sign-in and sync (PR 7), one-click removal (PR 8), privacy pages and Cloudflare deploy (PR 9) |
+| Six-step wizard in English and Arabic, city search and GPS, live preview with real adhan times, settings saved in the browser, `.ics` download for a rolling year, Google sync, one-click removal and Disconnect, privacy and terms pages, Cloudflare Worker build (PR 9) | Your first deploy, a custom domain, and Google verification (your steps: see Deploy and [docs/VERIFICATION.md](docs/VERIFICATION.md)) |
 
 By default every event starts exactly at the adhan; offsets, rounding and a fixed Friday time are opt-in.
 
@@ -79,7 +79,7 @@ cp .env.example .env.local
 pnpm dev
 ```
 
-The wizard, the live preview and the `.ics` download work without any Google setup. The Google sync (in progress, PR 7) additionally needs a client ID (next section).
+The wizard, the live preview and the `.ics` download work without any Google setup. The Google sync additionally needs a client ID (next section).
 
 ### Google client ID (only needed for the sync)
 
@@ -119,15 +119,41 @@ pnpm test
 
 ## Deploy
 
-The app will deploy to Cloudflare Workers through [`@opennextjs/cloudflare`](https://opennext.js.org/cloudflare). The deploy configuration (`wrangler.jsonc`, `open-next.config.ts`) lands in PR 9 — the commands below will not work until then.
+The app runs as a Cloudflare Worker through [`@opennextjs/cloudflare`](https://opennext.js.org/cloudflare). The Worker is named `salat-calendar` (`wrangler.jsonc`); there are no secrets and no bindings to create.
 
 ```bash
-pnpm exec opennextjs-cloudflare build   # build for Workers
-pnpm exec wrangler dev                  # preview on the Worker runtime
-pnpm exec wrangler deploy               # deploy (needs wrangler login)
+pnpm cf:build      # build for Workers (.open-next/)
+pnpm cf:preview    # build, then run on the Worker runtime locally
+pnpm cf:deploy     # build, then deploy (needs wrangler login)
 ```
 
-The timings cache uses the Cloudflare Cache API on Workers and an in-memory map in local dev, behind one interface. After the first deploy, add the live URL to the Google client's authorized JavaScript origins.
+Use `pnpm cf:deploy`, not `pnpm deploy` (that is a different pnpm command).
+
+### First deploy
+
+1. Create a free Cloudflare account, then run `pnpm wrangler login` and approve it in the browser.
+2. Set the two **build-time** variables in the shell that runs the build. Both are baked into the pages, so they cannot live in `wrangler.jsonc` and need no Worker secret:
+   - `NEXT_PUBLIC_GOOGLE_CLIENT_ID`: the client ID from the section above (public by design).
+   - `SITE_URL`: the public origin, for example `https://salat.example.com`. It feeds the canonical and hreflang links.
+3. Run `pnpm cf:deploy`. Wrangler prints the live URL (`https://salat-calendar.<your-subdomain>.workers.dev`).
+4. In the Google client, add that URL under **Authorized JavaScript origins**.
+5. Sign in with Google in your own browser to test the sync. (Google blocks sign-in inside automated browsers.)
+
+If the build fails on Windows with exit code `-1073740791` while running `next build`, run it again; the crash did not repeat in testing.
+
+### Custom domain (needed for caching and for Google verification)
+
+Attach your domain as a Worker custom domain (Cloudflare dashboard, Workers, `salat-calendar`, Settings, Domains and Routes), then rebuild with `SITE_URL` set to it and add it to the Google client origins.
+
+- **The timings cache only works on a custom domain.** The Cloudflare Cache API does nothing on `*.workers.dev`. There the app still works: every month request goes to AlAdhan, and the local fallback covers failures.
+- Google will not verify an app on `*.workers.dev`. See [docs/VERIFICATION.md](docs/VERIFICATION.md).
+- Add a rate-limit rule for `/api/prayers/preview` (plan section 10, PR 9): Cloudflare dashboard, your domain, Security, WAF, Rate limiting rules, match URI path equals `/api/prayers/preview`, for example 60 requests per 10 seconds per IP, action Block. It needs a zone, which is why it waits for the domain.
+
+### Notes on the Worker build
+
+- Cache Components and Partial Prefetching are switched off in `next.config.ts`: OpenNext's Cloudflare adapter (1.21) cannot serve those pages yet (they time out with a 500). The app does not use `use cache`. Turn them back on when the adapter supports them.
+- OpenNext prints a warning that Node.js middleware (Next 16's `proxy.ts`, used for the `/en` and `/ar` routing) is experimental on Cloudflare. It worked in testing.
+- The security headers from `next.config.ts` are present on pages and API responses from the Worker. Static files (`/_next/static/...`) are served by Cloudflare's asset layer without them, which is harmless for JavaScript and fonts.
 
 ## License
 

@@ -280,5 +280,211 @@
 	"settings": {
 		"saved": "Your settings are saved in this browser only.",
 		"reset": "Reset to defaults"
+	},
+	"legal": {
+		"siteName": "salat-calendar",
+		"footer": {
+			"label": "Legal",
+			"privacy": "Privacy policy",
+			"terms": "Terms of use"
+		},
+		"syncNote": "Before you connect, read the <privacy>privacy policy</privacy> and the <terms>terms of use</terms>.",
+		"privacy": {
+			"title": "Privacy policy",
+			"updated": "Last updated: 14 December 2026",
+			"intro": "salat-calendar turns prayer times into Google Calendar events or an .ics file. It has no accounts and no database. This page says what the app does with your information, including the Google data it touches. The short version: nothing about you is stored on our side.",
+			"sections": [
+				{
+					"heading": "What stays in your browser",
+					"paragraphs": [
+						"Your settings are saved in this browser only, so a reload does not bring back the defaults. They never leave your device except as described below."
+					],
+					"items": [
+						{
+							"term": "salat-calendar:settings",
+							"text": "Your rules: the city and its coordinates and timezone, calculation method, Asr school, which prayers, timing, calendar choices and vacation keywords. No Google token is ever in it."
+						},
+						{
+							"term": "salat-calendar:google-calendar-id",
+							"text": "The id of the calendar named Salat that the app created in your Google account. It is a name for the calendar, not a password: it gives no access without your sign-in."
+						},
+						{
+							"term": "NEXT_LOCALE",
+							"text": "A session cookie that remembers whether you chose English or Arabic. It is the only cookie. There are no analytics, advertising or tracking cookies."
+						}
+					],
+					"closing": [
+						"Use Reset to defaults in the app, or clear this site's data in your browser, to delete all of it."
+					]
+				},
+				{
+					"heading": "Google permissions we ask for, and why",
+					"paragraphs": [
+						"You sign in with Google only when you choose Connect Google. We ask only for what your choices need, and never for access to your whole calendar unless you pick your primary calendar as the target."
+					],
+					"items": [
+						{
+							"term": "https://www.googleapis.com/auth/calendar.app.created",
+							"text": "Always asked. Lets the app create a separate calendar named Salat and create, update and delete the prayer events inside it. It cannot see or change any other calendar or event."
+						},
+						{
+							"term": "https://www.googleapis.com/auth/calendar.events.readonly",
+							"text": "Asked only when you turn on vacation skip. Lets the app read the titles, dates and types of events on your primary calendar around the days being synced, so it can skip prayers on out-of-office and vacation days. It is used while the request runs and the events are not kept."
+						},
+						{
+							"term": "https://www.googleapis.com/auth/calendar.events",
+							"text": "Asked only when you choose your primary calendar as the target instead of the Salat calendar. Lets the app create, update and delete prayer events on it. It changes only events that it created itself; every one carries a private tag, and the app ignores events without it."
+						}
+					],
+					"closing": [
+						"Google may also list permissions you gave this app earlier, because the app asks Google to include them. You can remove any of them at any time in your Google account settings."
+					]
+				},
+				{
+					"heading": "What we do with your Google access",
+					"items": [
+						{
+							"text": "The access token Google gives the app lives only in the memory of the open tab. It is not saved in a cookie, in localStorage or anywhere on a server, and the app never requests a refresh token."
+						},
+						{
+							"text": "Each sync or removal request carries the token to our server in a header. The server uses it for that one request, passes your calls to Google Calendar, and forgets it. It is not logged."
+						},
+						{
+							"text": "Closing the tab discards the token. Disconnect discards it and also revokes it at Google, so it stops working at once."
+						},
+						{
+							"text": "The only things the app writes to Google are prayer events (a title, a start and end time, optional colour and reminders, and a private tag with the app name, a batch id and the prayer name) and the Salat calendar."
+						},
+						{
+							"text": "Remove all deletes the tagged prayer events and, if it holds nothing else, the Salat calendar. It never deletes your own events or your primary calendar."
+						},
+						{
+							"text": "We do not store Google data, so we do not sell, share or read it, and we do not use it for advertising or to train models."
+						}
+					]
+				},
+				{
+					"heading": "Other services involved",
+					"items": [
+						{
+							"term": "AlAdhan",
+							"text": "Our server asks the AlAdhan prayer-times service for a month of times. It sends the coordinates rounded to two decimals (about 1 km), the calculation method, the Asr school and the month, not your identity or address. If AlAdhan is unavailable, the app calculates the times itself."
+						},
+						{
+							"term": "Open-Meteo",
+							"text": "When you type a city, your browser sends the text you typed straight to Open-Meteo's search service to find it. Open-Meteo sees that text and your IP address, as any website would."
+						},
+						{
+							"term": "Google",
+							"text": "The sign-in script is loaded from accounts.google.com when the Get it step opens. Google handles sign-in and consent under its own privacy policy."
+						},
+						{
+							"term": "Cloudflare",
+							"text": "The site runs on Cloudflare, which delivers the pages and the API, and so sees your IP address and the requests, as any host does. Rounded prayer-time results are kept in Cloudflare's cache for up to 30 days; they hold times for a place, not information about you."
+						}
+					],
+					"closing": [
+						"Use my location asks your browser for permission and uses the result only to set the place. It is not sent to any search or mapping service."
+					]
+				},
+				{
+					"heading": "Google API Services User Data Policy",
+					"paragraphs": [
+						"salat-calendar's use and transfer of information received from Google APIs adheres to the Google API Services User Data Policy, including the Limited Use requirements. In practice that means:"
+					],
+					"items": [
+						{
+							"text": "Google data is used only to provide the visible features: creating, updating and removing prayer events, and skipping vacation days."
+						},
+						{
+							"text": "It is not transferred to anyone else, except as needed to provide those features, for security, to follow the law, or with your explicit consent."
+						},
+						{
+							"text": "No person reads it, because it is not stored."
+						},
+						{
+							"text": "It is not used for advertising, sold, or used to judge credit."
+						}
+					],
+					"closing": [
+						"The policy is at https://developers.google.com/terms/api-services-user-data-policy."
+					]
+				},
+				{
+					"heading": "Your choices",
+					"items": [
+						{
+							"text": "Disconnect Google in the app, or remove salat-calendar at https://myaccount.google.com/permissions, to end access."
+						},
+						{
+							"text": "Remove all in the app deletes everything the app put in your calendar."
+						},
+						{
+							"text": "Reset to defaults, or clearing site data in your browser, removes what is saved here."
+						}
+					]
+				},
+				{
+					"heading": "Changes and contact",
+					"paragraphs": [
+						"If this policy changes, the date above changes with it. Questions and requests go to https://github.com/hijri-js/salat-calendar/issues."
+					]
+				}
+			]
+		},
+		"terms": {
+			"title": "Terms of use",
+			"updated": "Last updated: 14 December 2026",
+			"intro": "These terms cover your use of salat-calendar, a free open-source tool that puts prayer times into your calendar. By using it you agree to them.",
+			"sections": [
+				{
+					"heading": "What the service does",
+					"paragraphs": [
+						"salat-calendar calculates prayer times for a place you choose and creates calendar events or an .ics file from them. You choose the rules, and the events are made from those rules."
+					]
+				},
+				{
+					"heading": "Prayer times are an aid, not an authority",
+					"paragraphs": [
+						"Times come from the AlAdhan service or a local calculation and depend on the method you pick. They can differ from your local mosque or authority. Check them against a source you trust before you rely on them for worship, and do not rely on the app for anything where a wrong minute would cause harm."
+					]
+				},
+				{
+					"heading": "Your calendar and your account",
+					"items": [
+						{
+							"text": "Connecting Google lets the app create and change events as described in the privacy policy. You can see and undo that with Remove all and Disconnect."
+						},
+						{
+							"text": "Until Google has verified the app, Google shows a warning screen at sign-in and limits how many people can connect."
+						},
+						{
+							"text": "Importing an .ics file into a calendar you already use may mix the events with your own. Importing into a separate calendar lets you delete them in one step."
+						},
+						{
+							"text": "You are responsible for the calendars and accounts you connect, and for checking the result."
+						}
+					]
+				},
+				{
+					"heading": "Acceptable use",
+					"paragraphs": [
+						"Do not try to overload the service, bypass its limits, or use it to reach other people's data. The API is for this app's own pages."
+					]
+				},
+				{
+					"heading": "No warranty",
+					"paragraphs": [
+						"The service is provided as it is and as available, without promises about accuracy, availability or fitness for a purpose. To the extent the law allows, the maintainers are not liable for loss or damage from using it, including missed or wrong events."
+					]
+				},
+				{
+					"heading": "Open source and changes",
+					"paragraphs": [
+						"The code is open source under the Apache-2.0 licence at https://github.com/hijri-js/salat-calendar. We may change the service or these terms; the date above shows the latest version. Questions go to https://github.com/hijri-js/salat-calendar/issues."
+					]
+				}
+			]
+		}
 	}
 }

@@ -12,6 +12,7 @@ import { useSyncExternalStore } from "react";
 import { CalendarSync, LoaderCircle, Unplug } from "lucide-react";
 
 import { CleanupButton } from "@/features/cleanup";
+import { LegalLinks } from "@/features/legal";
 import { disconnect, getActivity, hasToken, subscribeToken, wasDisconnected } from "@/lib/google/tokenStore";
 import type { SyncConfig } from "@/lib/prayer-engine/types";
 import { progressFraction } from "@/lib/sync/chunks";
@@ -70,6 +71,7 @@ export default function SyncCard({ config, placeSet, problemId }: SyncCardProps)
 					)}
 					{label}
 				</button>
+				<LegalLinks />
 				{state.status === "running" || state.status === "paused" ? (
 					<div className="flex w-full flex-col gap-1">
 						<div className="flex items-center gap-3">

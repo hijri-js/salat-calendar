@@ -372,7 +372,7 @@ flowchart LR
     AL -->|fails| LF[Local adhan fallback<br/>not cached] --> OUT
 ```
 
-- Storage: Cloudflare's built-in Cache API (`caches.default`). Free, no extra service or secret.
+- Storage: Cloudflare's built-in Cache API (`caches.default`). Free, no extra service or secret. Tested in PR 9 (spike 6): it works under OpenNext on `wrangler dev`, but Cloudflare documents that Cache API calls have no effect on `*.workers.dev`, so the cache only works once a custom domain or route is attached. Until then every month goes to AlAdhan, with the local fallback behind it.
 - `TimingsCache` interface with two implementations: Cache API on Workers, in-memory `Map` for local dev and tests.
 - Limit: the cache is per Cloudflare data centre, not global. Backlog: swap in Cloudflare KV behind the same interface.
 
@@ -641,7 +641,7 @@ Each feature folder keeps its tests in its own `__tests__/`. An ESLint rule bloc
 | Before PR 5 (optional)     | Impeccable and frontend-design (8.5)                                                                       | Done (used for the PR 5 restyle)                                                              |
 | After PR 9 (optional)      | Google verification, needs your own domain (8.4)                                                           | To do when you want public sign-in                                                            |
 | Before PR 7                | Google client ID in `.env.local` (8.1)                                                                     | Done                                                                                          |
-| PR 9                       | Cloudflare account and `wrangler login` (8.3)                                                              | To do                                                                                         |
+| PR 9                       | Cloudflare account and `wrangler login` (8.3)                                                              | To do (needed for the first deploy)                                                           |
 
 Nothing in this table blocks approving the plan.
 
@@ -762,7 +762,7 @@ flowchart LR
 3. Calendar batch size limit, and whether a 155-event month fits one Worker request under the CPU limit. If not, use half-month chunks (`chunks.ts` takes the size as a parameter).
 4. Google Identity Services token popup: incremental scopes and behaviour for an unverified app.
 5. Google daily request cap and verification requirements, for section 5 and the README.
-6. `caches.default` under OpenNext on Workers. If it does not work, use KV from the start.
+6. `caches.default` under OpenNext on Workers. If it does not work, use KV from the start. **Result (PR 9, 2026-12-14):** works. Under `wrangler dev` the first preview request stored the month in `caches.default` and repeats were served from it (two cache entries on disk for two cities, repeats about 0.5 s faster). Caveat: no effect on `*.workers.dev` (Cloudflare docs), so it applies on a custom domain. KV stays in the backlog (D5); a KV binding would also work on `workers.dev` but needs a namespace created in the user's account.
 7. Open-Meteo geocoding: timezone field name and fair-use number.
 
 ### PR 1: Setup and CI
@@ -822,9 +822,13 @@ flowchart LR
 
 ### PR 9: Legal pages and deploy
 
+- **Status: built (PR 9), not yet deployed.** Deploy and Google verification are the owner's steps (README, `docs/VERIFICATION.md`).
+
 - Privacy and terms pages (per-scope explanations), `wrangler.jsonc`, `open-next.config.ts`, deploy guide, `docs/VERIFICATION.md` (steps from 8.4, scope justifications, video script).
 - Cloudflare per-IP rate-limit rule on `/api/prayers/preview`.
 - **Check:** `opennextjs-cloudflare build` succeeds; `wrangler dev` serves the app; live URL works after adding it to the Google client.
+- **Decisions made in PR 9:** (1) `cacheComponents` and `partialPrefetching` are off, because OpenNext's Cloudflare adapter 1.21 hangs every Cache Components page (500; upstream PR opennextjs-cloudflare#1318 is open); the app uses no `use cache`, and neither the static shell nor the Worker CPU plan changes. (2) No OpenNext incremental cache is configured: pages are prerendered and never revalidated; the static-assets cache override only produced read-only write errors. (3) Spike 6 result as above; KV not added. (4) The rate-limit rule needs a zone, so it is a dashboard step after the domain exists (README). (5) The privacy page discloses the `NEXT_LOCALE` session cookie that next-intl sets; there is no other cookie. (6) Each page now sets its own title, description and canonical/hreflang links. (7) Worker CPU for a 155-event month is still unmeasured: it needs a real sync on the deployed Worker.
+- **Measured on the Worker build (`wrangler dev`):** pages carry the CSP and security headers; the Google sign-in script loads with no CSP violations; static files under `/_next/static` come from the asset layer without those headers.
 
 ### Review loop (every PR)
 
