@@ -42,6 +42,10 @@ function fakeClient(options: FakeOptions = {}) {
 			listCalls.push({ calendarId, params });
 			return calendarId === "primary" && params.privateExtendedProperty === undefined ? (options.primary ?? []) : (options.existing ?? []);
 		},
+		async listEventsPage() {
+			return { items: [] };
+		},
+		async deleteCalendar() {},
 		async listCalendars() {
 			if (options.calendars === "fail") {
 				throw new GoogleApiError(403, "insufficientPermissions");
