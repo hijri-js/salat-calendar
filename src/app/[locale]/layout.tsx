@@ -40,7 +40,6 @@ const amiri = Amiri({
  * generateStaticParams; only the dev-time instant-navigation check is opted
  * out here (switching language is a full navigation anyway).
  */
-export const instant = false;
 
 /** Absolute origin for canonical/hreflang links (search engines need absolute URLs). */
 const SITE_URL = (process.env.SITE_URL || "http://localhost:3000").replace(/\/$/, "");
