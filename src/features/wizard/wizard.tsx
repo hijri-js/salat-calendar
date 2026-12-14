@@ -9,6 +9,7 @@
 import { useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 
+import { SiteFooter } from "@/features/legal";
 import { MiniPreview, StepPreview } from "@/features/preview";
 import { StepPlace } from "@/features/location";
 import { StepCalendar, StepPrayers, StepTiming } from "@/features/rules";
@@ -147,6 +148,7 @@ export default function Wizard() {
 					<MiniPreview />
 				</aside>
 			</div>
+			<SiteFooter />
 		</div>
 	);
 }
