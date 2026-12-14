@@ -5,7 +5,7 @@
  */
 import type { TitleLocale } from "@/lib/prayer-engine/types";
 
-import { GoogleApiError, type GoogleClient } from "./client";
+import { GoogleApiError, type GoogleClient } from "@/lib/google/client";
 
 /** Written into the calendar description so it can be recognised later. */
 export const CALENDAR_MARKER = "salat-calendar";

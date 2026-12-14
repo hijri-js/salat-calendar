@@ -8,6 +8,9 @@ import { BATCH_ENDPOINT, boundaryOf, encodeBatch, parseBatch, splitBatches, type
 /** Wait between the batches of one month (spike 3: bursts of writes hit rateLimitExceeded). */
 export const BATCH_PAUSE_MS = 1000;
 
+/** Every event this app writes carries `extendedProperties.private.app` with this value; sync and cleanup touch nothing else. */
+export const APP_TAG = "salat-calendar";
+
 const API = "https://www.googleapis.com/calendar/v3";
 
 export class GoogleApiError extends Error {

@@ -5,7 +5,7 @@
 import { addDays } from "@/lib/prayer-engine/time";
 import type { OooEvent } from "@/lib/prayer-engine/types";
 
-import type { GoogleEvent } from "./client";
+import type { GoogleEvent } from "@/lib/google/client";
 
 /** The query for primary events around a chunk, in the place's timezone. */
 export function oooListParams(from: string, to: string, timeZone: string): Record<string, string> {

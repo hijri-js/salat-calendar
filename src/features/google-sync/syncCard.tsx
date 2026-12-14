@@ -13,7 +13,7 @@ import { CalendarSync, LoaderCircle } from "lucide-react";
 import type { SyncConfig } from "@/lib/prayer-engine/types";
 import { progressFraction } from "@/lib/sync/chunks";
 
-import { isConfigured } from "./googleAuth";
+import { isConfigured } from "@/lib/google/googleAuth";
 import { useYearSync } from "./useYearSync";
 
 interface SyncCardProps {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { boundaryOf, encodeBatch, parseBatch, splitBatches } from "@/features/google-sync/server/batch";
+import { boundaryOf, encodeBatch, parseBatch, splitBatches } from "@/lib/google/batch";
 
 describe("encodeBatch", () => {
 	it("writes one application/http part per op, closed by the boundary", () => {

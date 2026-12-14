@@ -10,8 +10,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { SyncConfig } from "@/lib/prayer-engine/types";
 import { chunkDays, monthChunks, todayIn, yearRange } from "@/lib/sync/chunks";
 
-import { readCalendarId, writeCalendarId } from "./calendarMemory";
-import { AuthError, loadGoogleScript, requestToken, scopesFor, type AuthFailure } from "./googleAuth";
+import { readCalendarId, writeCalendarId } from "@/lib/google/calendarMemory";
+import { AuthError, loadGoogleScript, requestToken, scopesFor, type AuthFailure } from "@/lib/google/googleAuth";
 import {
 	EMPTY_TOTALS,
 	runYearSync,

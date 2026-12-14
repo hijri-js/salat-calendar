@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { scopesFor, SCOPES } from "@/features/google-sync/googleAuth";
+import { scopesFor, SCOPES } from "@/lib/google/googleAuth";
 import { addTotals, EMPTY_TOTALS, runYearSync, SyncCallError, type ChunkResponse } from "@/features/google-sync/syncRunner";
 
 const CHUNKS = [

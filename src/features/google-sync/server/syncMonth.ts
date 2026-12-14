@@ -6,11 +6,11 @@
 import { planRange } from "@/lib/prayer-engine";
 import type { DayTimings, SyncConfig } from "@/lib/prayer-engine/types";
 
-import type { BatchOp, BatchResult } from "./batch";
+import type { BatchOp, BatchResult } from "@/lib/google/batch";
 import { resolveCalendarId } from "./calendars";
-import { GoogleApiError, type GoogleClient, type GoogleEvent } from "./client";
+import { APP_TAG, GoogleApiError, type GoogleClient, type GoogleEvent } from "@/lib/google/client";
 import { oooByDate, oooListParams, toOooEvents } from "./ooo";
-import { APP_TAG, listWindow, reconcile, toGoogleEvent } from "./reconcile";
+import { listWindow, reconcile, toGoogleEvent } from "./reconcile";
 
 export interface SyncMonthInput {
 	config: SyncConfig;

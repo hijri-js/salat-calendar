@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import type { GoogleEvent } from "@/features/google-sync/server/client";
+import type { GoogleEvent } from "@/lib/google/client";
 import { oooByDate, oooListParams, toOooEvents } from "@/features/google-sync/server/ooo";
 
 describe("toOooEvents", () => {
