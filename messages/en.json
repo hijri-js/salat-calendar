@@ -187,6 +187,8 @@
 	"gsync": {
 		"heading": "Sync to Google Calendar",
 		"body": "Real events in a calendar named Salat, for the next 12 months. Sync again any time: nothing is duplicated.",
+		"disconnect": "Disconnect Google",
+		"disconnected": "Disconnected: Google access was revoked and forgotten.",
 		"connect": "Connect Google and sync",
 		"connecting": "Waiting for Google…",
 		"syncing": "Syncing…",
@@ -205,6 +207,39 @@
 			"scope-missing": "Google did not give the permission this needs. Reconnect and tick every box.",
 			"rate-limited": "Google asked us to slow down. Retry in a minute.",
 			"failed": "This month could not be synced. Retry it; finished months stay as they are."
+		},
+		"auth": {
+			"not-configured": "Google sign-in is not set up in this build.",
+			"script-failed": "Google's sign-in script could not be loaded. Check your connection and reload.",
+			"popup-closed": "The Google window was closed before you finished.",
+			"popup-blocked": "Your browser blocked the Google window. Allow pop-ups for this site and try again.",
+			"denied": "Google sign-in was not completed.",
+			"scope-missing": "Google did not give every permission needed. Try again and tick every box."
+		}
+	},
+	"cleanup": {
+		"button": "Remove all Salat events",
+		"counting": "Counting…",
+		"removing": "Removing…",
+		"progressLabel": "Removal progress",
+		"dialogTitle": "Remove all Salat events?",
+		"dialogCount": "{count, plural, one {{countLatin} event} other {{countLatin} events}} created by this app will be deleted from your Google Calendar.",
+		"dialogEmpty": "No events from this app were found on the calendar.",
+		"dialogSafe": "Events you made yourself are not touched.",
+		"dialogCalendar": "If the Salat calendar is empty afterwards, the calendar itself is deleted too.",
+		"cancel": "Cancel",
+		"confirm": "Remove",
+		"done": "{count, plural, one {{countLatin} event removed.} other {{countLatin} events removed.}}",
+		"calendarRemoved": "The empty Salat calendar was deleted too.",
+		"failed": "{count, plural, one {{countLatin} event} other {{countLatin} events}} could not be removed. Try again.",
+		"nothing": "Nothing to remove: no events from this app were found.",
+		"unknownCalendar": "This browser does not know which calendar is Salat (site data was cleared). Delete that calendar in Google Calendar settings, or sync again.",
+		"paused": {
+			"token-expired": "Your Google sign-in expired. Click Remove all again to reconnect.",
+			"scope-missing": "Google did not give the permission this needs. Try again and tick every box.",
+			"rate-limited": "Google asked us to slow down. Try again in a minute.",
+			"calendar-gone": "The calendar was not found.",
+			"failed": "Removal stopped. Try again; what was already removed stays removed."
 		},
 		"auth": {
 			"not-configured": "Google sign-in is not set up in this build.",

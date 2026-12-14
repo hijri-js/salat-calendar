@@ -610,10 +610,11 @@ salat-calendar/
 │  │  ├─ ics-export/    ics.ts, icsFile.ts, useIcsDownload.ts, DownloadCard
 │  │  ├─ google-sync/   googleAuth.ts (token popup), syncRunner.ts (paced loop), useYearSync.ts, SyncCard,
 │  │  │                 server/{client, batch, calendars, ooo, reconcile, syncMonth}.ts
-│  │  └─ cleanup/       useCleanup.ts, CleanupButton, server/cleanup.ts
+│  │  └─ cleanup/       cleanupRunner.ts (paged loop), useCleanup.ts, CleanupButton, server/cleanup.ts
 │  ├─ lib/
 │  │  ├─ prayer-engine/ {types, time, scheduler, titles, index}.ts + __tests__/scheduler.test.ts
 │  │  ├─ prayer-data/   {aladhan, localFallback, normalize, cache, preview}.ts
+│  │  ├─ google/        {client, batch, googleAuth, tokenStore, calendarMemory, routeGuards}.ts   (shared by google-sync and cleanup)
 │  │  └─ sync/          {chunks, schema}.ts   (chunks: window, month pieces, progress; shared by .ics and Google)
 │  └─ i18n/{routing, request}.ts
 ├─ AGENTS.md, CLAUDE.md (imports AGENTS.md), README.md, LICENSE (Apache-2.0)
@@ -816,6 +817,7 @@ flowchart LR
 ### PR 8: Cleanup
 
 - `/api/calendar/cleanup`, paged delete loop, confirm dialog, Disconnect (revokes the token).
+- **Decisions:** one call does one step (`count`, `delete` one page of 100, `finish`). Only events tagged `app=salat-calendar` are deleted (filtered in the list and again before each delete). "Remove all" also deletes the dedicated Salat calendar, but only when it holds no other event, so a hand-made event keeps it; the primary calendar is never deleted. The stored calendar id is cleared with the calendar. The confirm dialog is the native `<dialog>`. Sync and cleanup share one in-memory token (`lib/google/tokenStore.ts`); Disconnect revokes it at Google and forgets it. The Google client, batch codec, auth and route guards moved to `lib/google/` so both features can use them.
 - **Check:** "Remove all" leaves a hand-made event untouched and reports the right count.
 
 ### PR 9: Legal pages and deploy

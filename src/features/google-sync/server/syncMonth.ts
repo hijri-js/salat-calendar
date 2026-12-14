@@ -6,11 +6,11 @@
 import { planRange } from "@/lib/prayer-engine";
 import type { DayTimings, SyncConfig } from "@/lib/prayer-engine/types";
 
-import type { BatchOp, BatchResult } from "./batch";
+import type { BatchOp, BatchResult } from "@/lib/google/batch";
 import { resolveCalendarId } from "./calendars";
-import { GoogleApiError, type GoogleClient, type GoogleEvent } from "./client";
+import { APP_TAG, throwIfRateLimited, type GoogleClient, type GoogleEvent } from "@/lib/google/client";
 import { oooByDate, oooListParams, toOooEvents } from "./ooo";
-import { APP_TAG, listWindow, reconcile, toGoogleEvent } from "./reconcile";
+import { listWindow, reconcile, toGoogleEvent } from "./reconcile";
 
 export interface SyncMonthInput {
 	config: SyncConfig;
@@ -37,16 +37,6 @@ export interface SyncMonthResult {
 export interface SyncMonthDeps {
 	client: GoogleClient;
 	getTimings: (range: { from: string; to: string }) => Promise<DayTimings[]>;
-}
-
-/** A batch answers 200 even when single calls were rate limited; surface that so the client backs off. */
-function throwIfRateLimited(results: readonly BatchResult[]): void {
-	for (const result of results) {
-		const reason = (result.body as { error?: { errors?: { reason?: string }[] } } | undefined)?.error?.errors?.[0]?.reason ?? "";
-		if (result.status === 429 || (result.status === 403 && /rate/i.test(reason))) {
-			throw new GoogleApiError(429, reason || "rateLimitExceeded");
-		}
-	}
 }
 
 const ok = (result: BatchResult | undefined) => result !== undefined && result.status >= 200 && result.status < 300;

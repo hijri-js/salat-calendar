@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import type { GoogleEvent } from "@/features/google-sync/server/client";
+import type { GoogleEvent } from "@/lib/google/client";
 import { dateFromEventId, isIdentical, listWindow, reconcile, toGoogleEvent } from "@/features/google-sync/server/reconcile";
 import type { PlannedEvent } from "@/lib/prayer-engine/types";
 

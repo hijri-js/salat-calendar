@@ -184,3 +184,27 @@ export const syncMonthRequestSchema = z
 	});
 
 export type SyncMonthRequestValue = z.infer<typeof syncMonthRequestSchema>;
+
+/**
+ * `POST /api/calendar/cleanup` request (plan §4.6). One call does one step:
+ * `count` the app's events, `delete` one page of them, or `finish` by
+ * removing the calendar if it is empty. The token is a header.
+ */
+export const cleanupRequestSchema = z
+	.object({
+		action: z.enum(["count", "delete", "finish"]),
+		/** The dedicated calendar's id, or "primary". */
+		calendarId: z.string().regex(/^[A-Za-z0-9._@-]{1,200}$/),
+	})
+	// The user's main calendar is never deleted, only emptied of our events.
+	.refine((request) => request.action !== "finish" || request.calendarId !== "primary", {
+		message: "The primary calendar cannot be removed",
+		path: ["calendarId"],
+	})
+	// Calendars this app creates have ids of this form; an email address is someone's main calendar.
+	.refine((request) => request.action !== "finish" || request.calendarId.endsWith("@group.calendar.google.com"), {
+		message: "Only a secondary calendar can be removed",
+		path: ["calendarId"],
+	});
+
+export type CleanupRequestValue = z.infer<typeof cleanupRequestSchema>;

@@ -8,6 +8,9 @@ import { BATCH_ENDPOINT, boundaryOf, encodeBatch, parseBatch, splitBatches, type
 /** Wait between the batches of one month (spike 3: bursts of writes hit rateLimitExceeded). */
 export const BATCH_PAUSE_MS = 1000;
 
+/** Every event this app writes carries `extendedProperties.private.app` with this value; sync and cleanup touch nothing else. */
+export const APP_TAG = "salat-calendar";
+
 const API = "https://www.googleapis.com/calendar/v3";
 
 export class GoogleApiError extends Error {
@@ -43,7 +46,10 @@ export interface GoogleCalendarEntry {
 
 export interface GoogleClient {
 	listEvents(calendarId: string, params: Record<string, string>): Promise<GoogleEvent[]>;
+	/** One page only (no paging loop), with the token for the next page. */
+	listEventsPage(calendarId: string, params: Record<string, string>): Promise<{ items: GoogleEvent[]; nextPageToken?: string }>;
 	listCalendars(): Promise<GoogleCalendarEntry[]>;
+	deleteCalendar(calendarId: string): Promise<void>;
 	createCalendar(body: { summary: string; description: string; timeZone?: string }): Promise<GoogleCalendarEntry>;
 	/** Runs the ops in batches; every op gets a result (a missing one becomes status 0). */
 	batch(ops: readonly BatchOp[]): Promise<BatchResult[]>;
@@ -92,6 +98,17 @@ export function createGoogleClient(token: string, fetchImpl: Fetch = fetch): Goo
 	return {
 		listEvents: (calendarId, params) =>
 			listAll<GoogleEvent>(`${API}/calendars/${encodeURIComponent(calendarId)}/events`, { maxResults: "2500", ...params }),
+		async listEventsPage(calendarId, params) {
+			const query = new URLSearchParams(params);
+			const data = await request<{ items?: GoogleEvent[]; nextPageToken?: string }>(
+				"GET",
+				`${API}/calendars/${encodeURIComponent(calendarId)}/events?${query}`,
+			);
+			return { items: data.items ?? [], nextPageToken: data.nextPageToken };
+		},
+		deleteCalendar: async (calendarId) => {
+			await request<unknown>("DELETE", `${API}/calendars/${encodeURIComponent(calendarId)}`);
+		},
 		listCalendars: () => listAll<GoogleCalendarEntry>(`${API}/users/me/calendarList`, { minAccessRole: "owner" }),
 		createCalendar: (body) => request<GoogleCalendarEntry>("POST", `${API}/calendars`, body),
 		async batch(ops) {
@@ -120,4 +137,14 @@ export function createGoogleClient(token: string, fetchImpl: Fetch = fetch): Goo
 			return results;
 		},
 	};
+}
+
+/** A batch answers 200 even when single calls were rate limited; surface that so the caller can back off. */
+export function throwIfRateLimited(results: readonly BatchResult[]): void {
+	for (const result of results) {
+		const reason = (result.body as { error?: { errors?: { reason?: string }[] } } | undefined)?.error?.errors?.[0]?.reason ?? "";
+		if (result.status === 429 || (result.status === 403 && /rate/i.test(reason))) {
+			throw new GoogleApiError(429, reason || "rateLimitExceeded");
+		}
+	}
 }

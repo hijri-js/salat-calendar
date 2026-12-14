@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 
-import type { BatchOp, BatchResult } from "@/features/google-sync/server/batch";
+import type { BatchOp, BatchResult } from "@/lib/google/batch";
 import { resolveCalendarId } from "@/features/google-sync/server/calendars";
-import { GoogleApiError, type GoogleClient, type GoogleEvent } from "@/features/google-sync/server/client";
+import { GoogleApiError, type GoogleClient, type GoogleEvent } from "@/lib/google/client";
 import { syncMonth } from "@/features/google-sync/server/syncMonth";
 import { defaultConfig } from "@/features/wizard";
 import type { DayTimings, SyncConfig } from "@/lib/prayer-engine/types";
@@ -42,6 +42,10 @@ function fakeClient(options: FakeOptions = {}) {
 			listCalls.push({ calendarId, params });
 			return calendarId === "primary" && params.privateExtendedProperty === undefined ? (options.primary ?? []) : (options.existing ?? []);
 		},
+		async listEventsPage() {
+			return { items: [] };
+		},
+		async deleteCalendar() {},
 		async listCalendars() {
 			if (options.calendars === "fail") {
 				throw new GoogleApiError(403, "insufficientPermissions");

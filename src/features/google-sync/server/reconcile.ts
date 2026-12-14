@@ -6,9 +6,8 @@
 import { addDays } from "@/lib/prayer-engine/time";
 import type { PlannedEvent } from "@/lib/prayer-engine/types";
 
-import type { GoogleEvent } from "./client";
+import { APP_TAG, type GoogleEvent } from "@/lib/google/client";
 
-export const APP_TAG = "salat-calendar";
 
 /** Calendar days an offset can move an event past its prayer date. */
 export const LIST_PADDING_DAYS = 2;

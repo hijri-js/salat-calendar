@@ -8,12 +8,15 @@
  * results go to a polite live region.
  */
 import { useLocale, useTranslations } from "next-intl";
-import { CalendarSync, LoaderCircle } from "lucide-react";
+import { useSyncExternalStore } from "react";
+import { CalendarSync, LoaderCircle, Unplug } from "lucide-react";
 
+import { CleanupButton } from "@/features/cleanup";
+import { disconnect, getActivity, hasToken, subscribeToken, wasDisconnected } from "@/lib/google/tokenStore";
 import type { SyncConfig } from "@/lib/prayer-engine/types";
 import { progressFraction } from "@/lib/sync/chunks";
 
-import { isConfigured } from "./googleAuth";
+import { isConfigured } from "@/lib/google/googleAuth";
 import { useYearSync } from "./useYearSync";
 
 interface SyncCardProps {
@@ -32,6 +35,9 @@ export default function SyncCard({ config, placeSet, problemId }: SyncCardProps)
 	const configured = isConfigured();
 	const busy = state.status === "connecting" || state.status === "running";
 	const number = new Intl.NumberFormat(`${locale}-u-nu-latn`);
+	const connected = useSyncExternalStore(subscribeToken, hasToken, () => false);
+	const idle = useSyncExternalStore(subscribeToken, () => getActivity() === null, () => true);
+	const disconnected = useSyncExternalStore(subscribeToken, wasDisconnected, () => false);
 
 	let label = t("connect");
 	if (state.status === "connecting") {
@@ -79,6 +85,20 @@ export default function SyncCard({ config, placeSet, problemId }: SyncCardProps)
 						</p>
 					</div>
 				) : null}
+				<div className="mt-2 flex flex-col items-start gap-2 border-t border-line pt-3">
+					<CleanupButton target={config.target.kind} />
+					{connected && !busy && idle ? (
+						<button
+							type="button"
+							className="btn"
+							onClick={() => void disconnect()}
+						>
+							<Unplug aria-hidden className="size-4" />
+							{t("disconnect")}
+						</button>
+					) : null}
+					{disconnected && !connected ? <p role="status" className="text-xs text-muted">{t("disconnected")}</p> : null}
+				</div>
 				<div id={STATUS_ID} role="status" className="flex flex-col gap-1 text-xs text-muted">
 					{!configured ? <p className="text-danger">{t("notConfigured")}</p> : null}
 					{state.status === "paused" ? <p className="text-danger">{t(`paused.${state.reason}`)}</p> : null}
