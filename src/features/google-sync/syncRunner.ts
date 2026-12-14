@@ -109,10 +109,15 @@ export async function runYearSync(options: RunOptions): Promise<RunOutcome> {
 				}
 				lastError = error;
 				const reason = pauseReasonOf(error);
-				// A saved calendar that is gone: forget it, the server makes a new one.
-				if (error instanceof SyncCallError && error.code === "calendar-gone") {
+				// A saved calendar id that no longer works (the calendar was deleted, or
+				// Google answers 401/403 for one this app cannot reach): forget it and
+				// try again at once; the server then finds or makes a calendar.
+				const calendarGone = error instanceof SyncCallError && (error.code === "calendar-gone" || error.status === 404);
+				if (calendarId !== undefined && (calendarGone || reason === "token-expired" || reason === "scope-missing")) {
 					calendarId = undefined;
-				} else if (reason === "token-expired" || reason === "scope-missing") {
+					continue;
+				}
+				if (reason === "token-expired" || reason === "scope-missing") {
 					// Retrying cannot fix these; the user must reconnect.
 					break;
 				}

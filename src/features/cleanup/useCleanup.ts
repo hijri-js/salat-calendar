@@ -84,7 +84,22 @@ export function useCleanup(target: Target) {
 			const signedIn = ensureToken(scopes, state.status === "paused" && (state.reason === "token-expired" || state.reason === "scope-missing"));
 			setState({ status: "counting" });
 			const token = await signedIn;
-			const { count } = await call<{ count: number }>(token, "count", calendarId);
+			let count: number;
+			try {
+				({ count } = await call<{ count: number }>(token, "count", calendarId));
+			} catch (error) {
+				// Right after a fresh sign-in, a 401/403/404 on a dedicated calendar means
+				// the saved calendar is gone or out of reach: forget it.
+				const reason = pauseReasonOf(error);
+				if (target === "dedicated" && (reason === "calendar-gone" || reason === "token-expired" || reason === "scope-missing")) {
+					clearCalendarId();
+					if (mounted.current) {
+						setState({ status: "nothing" });
+					}
+					return;
+				}
+				throw error;
+			}
 			if (!mounted.current) {
 				return;
 			}

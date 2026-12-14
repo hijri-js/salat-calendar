@@ -85,6 +85,25 @@ describe("runYearSync", () => {
 		}
 	});
 
+	it("retries once without a saved calendar id that Google refuses, even with a 401", async () => {
+		const post = vi
+			.fn<(chunk: unknown, calendarId: string | undefined) => Promise<ChunkResponse>>()
+			.mockRejectedValueOnce(new SyncCallError(401, "token-expired"))
+			.mockResolvedValue(reply({ calendarId: "fresh" }));
+		const outcome = await runYearSync({ chunks: CHUNKS.slice(0, 1), post, sleep: noWait, calendarId: "deleted-one" });
+		expect(post.mock.calls.map((c) => c[1])).toEqual(["deleted-one", undefined]);
+		expect(outcome).toMatchObject({ status: "done", calendarId: "fresh" });
+	});
+
+	it("still pauses when a 401 persists without a saved calendar id", async () => {
+		const post = vi.fn(async (): Promise<ChunkResponse> => {
+			throw new SyncCallError(401, "token-expired");
+		});
+		const outcome = await runYearSync({ chunks: CHUNKS.slice(0, 1), post, sleep: noWait, calendarId: "deleted-one" });
+		expect(outcome).toMatchObject({ status: "paused", reason: "token-expired" });
+		expect(post).toHaveBeenCalledTimes(2);
+	});
+
 	it("backs off longer when rate limited", async () => {
 		const sleep = vi.fn<(ms: number) => Promise<void>>(async () => undefined);
 		const post = vi.fn(async () => {
