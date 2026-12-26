@@ -15,29 +15,29 @@
 		"cf:deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy"
 	},
 	"dependencies": {
-		"@tanstack/react-query": "^5.108.7",
+		"@tanstack/react-query": "^5.108.9",
 		"adhan": "^4.4.6",
-		"lucide-react": "^1.89.0",
-		"next": "16.5.1",
-		"next-intl": "^4.17.2",
+		"lucide-react": "^1.96.0",
+		"next": "16.5.3",
+		"next-intl": "^4.17.5",
 		"react": "19.3.1",
 		"react-dom": "19.3.1",
 		"zod": "^4.6.7",
-		"zustand": "^5.1.0"
+		"zustand": "^5.1.1"
 	},
 	"devDependencies": {
-		"@opennextjs/cloudflare": "^1.21.0",
+		"@opennextjs/cloudflare": "^1.21.2",
 		"@tailwindcss/turbopack": "4.3.5",
 		"@types/node": "^24.19.5",
 		"@types/react": "^19",
 		"@types/react-dom": "^19",
 		"@vitest/coverage-v8": "^5.1.2",
 		"eslint": "^9",
-		"eslint-config-next": "16.5.1",
+		"eslint-config-next": "16.5.3",
 		"tailwindcss": "4.3.5",
 		"typescript": "^5",
 		"vitest": "^5.1.2",
-		"wrangler": "^4.173.1"
+		"wrangler": "^4.177.0"
 	},
 	"packageManager": "pnpm@12.6.0",
 	"engines": {
